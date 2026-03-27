@@ -17,6 +17,18 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            
+            // --- KOLOM TAMBAHAN UNTUK LMS ---
+            // Role untuk membedakan akses
+            $table->enum('role', ['super_admin', 'guru', 'murid'])->default('murid');
+            
+            // Level pendidikan (khusus murid), jika Guru/Admin isi 'None'
+            $table->enum('level', ['SD', 'SMP', 'SMK', 'None'])->default('None');
+            
+            // Opsional: Foto profil untuk tampilan dashboard yang lebih profesional
+            $table->string('avatar')->nullable();
+            // --------------------------------
+            
             $table->rememberToken();
             $table->timestamps();
         });
