@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('materis', function (Blueprint $table) {
             $table->id();
-            // Foreign key ke tabel users (guru)
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             
             $table->string('judul');
@@ -21,8 +20,7 @@ return new class extends Migration
             $table->string('video_url')->nullable();
             $table->string('thumbnail')->nullable();
             $table->integer('minggu_ke'); 
-            $table->enum('level_target', ['SD', 'SMP', 'SMK']); 
-            
+            $table->enum('level_target', ['Pemula', 'Menengah', 'Mahir']); 
             $table->timestamps();
         });
     }

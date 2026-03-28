@@ -20,10 +20,15 @@ Route::middleware(['auth'])->group(function () {
     
     // Route untuk mengelola Materi (Guru)
     Route::post('/materi/store', [MateriController::class, 'store'])->name('materi.store');
+    Route::get('/materi/{id}', [MateriController::class, 'show'])->name('materi.show');
     
     // Opsional: Jika ingin URL khusus
     Route::get('/murid/dashboard', [DashboardController::class, 'index'])->name('murid.dashboard');
     Route::get('/guru/dashboard', [DashboardController::class, 'index'])->name('guru.dashboard');
+
+    Route::delete('/materi/{id}', [MateriController::class, 'destroy'])->name('materi.destroy');
+    Route::get('/materi/{id}/edit', [MateriController::class, 'edit'])->name('materi.edit');
+    Route::put('/materi/{id}', [MateriController::class, 'update'])->name('materi.update');
 });
 
 // 3. Route untuk Testing Tampilan (Boleh dihapus nanti)

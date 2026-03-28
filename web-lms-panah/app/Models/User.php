@@ -55,11 +55,11 @@ class User extends Authenticatable
 
     public function isGuru(): bool 
     { 
-        return $this->role === 'guru'; 
+        return $this->role === 'pelatih'; 
     }
 
     public function isMurid(): bool 
     { 
-        return $this->role === 'murid'; 
+        return $this->role === 'atlet'; 
     }
 }

@@ -20,10 +20,10 @@ return new class extends Migration
             
             // --- KOLOM TAMBAHAN UNTUK LMS ---
             // Role untuk membedakan akses
-            $table->enum('role', ['super_admin', 'guru', 'murid'])->default('murid');
+            $table->enum('role', ['super_admin', 'pelatih', 'atlet'])->default('atlet');
             
             // Level pendidikan (khusus murid), jika Guru/Admin isi 'None'
-            $table->enum('level', ['SD', 'SMP', 'SMK', 'None'])->default('None');
+            $table->enum('level', ['Pemula', 'Menengah', 'Mahir', 'None'])->default('None');
             
             // Opsional: Foto profil untuk tampilan dashboard yang lebih profesional
             $table->string('avatar')->nullable();

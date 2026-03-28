@@ -14,18 +14,18 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         \App\Models\User::create([
-            'name' => 'Siswa SMK Panah',
-            'email' => 'murid@gmail.com',
+            'name' => 'Atlet Panah',
+            'email' => 'atlet@gmail.com',
             'password' => bcrypt('password123'), // Jangan lupa di-encrypt
-            'role' => 'murid',
-            'level' => 'SMK',
+            'role' => 'atlet',
+            'level' => 'Mahir',
         ]);
 
         \App\Models\User::create([
-            'name' => 'Ibu Guru Panah',
-            'email' => 'guru@gmail.com',
+            'name' => 'Pelatih Panah',
+            'email' => 'pelatih@gmail.com',
             'password' => bcrypt('password123'),
-            'role' => 'guru',
+            'role' => 'pelatih',
             'level' => 'None',
         ]);
     }

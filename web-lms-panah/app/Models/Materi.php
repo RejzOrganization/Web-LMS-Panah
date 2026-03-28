@@ -15,7 +15,8 @@ class Materi extends Model
         'video_url', 
         'thumbnail', 
         'minggu_ke', 
-        'level_target'
+        'level_target',
+        'gambar'
     ];
 
     /**
