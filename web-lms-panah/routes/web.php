@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MateriController; // Tambahkan ini
+use App\Http\Controllers\JadwalController;
 
 // 1. Halaman Depan & Login
 Route::get('/', function () {
@@ -29,6 +30,14 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/materi/{id}', [MateriController::class, 'destroy'])->name('materi.destroy');
     Route::get('/materi/{id}/edit', [MateriController::class, 'edit'])->name('materi.edit');
     Route::put('/materi/{id}', [MateriController::class, 'update'])->name('materi.update');
+
+    Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+    Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
+    Route::get('/jadwal/{id}/edit', [JadwalController::class, 'edit'])->name('jadwal.edit');
+    Route::put('/jadwal/{id}', [JadwalController::class, 'update'])->name('jadwal.update');
+    Route::delete('/jadwal/{id}', [JadwalController::class, 'destroy'])->name('jadwal.delete');
+
+    Route::get('/atlet/jadwal', [JadwalController::class, 'atlet'])->name('jadwal.atlet');
 });
 
 // 3. Route untuk Testing Tampilan (Boleh dihapus nanti)
