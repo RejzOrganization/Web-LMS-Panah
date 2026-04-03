@@ -11,7 +11,7 @@ class JadwalController extends Controller
     public function index()
     {
         $jadwals = Jadwal::where('user_id', Auth::id())->get();
-        return view('jadwal.pelatih.jadwal', compact('jadwals'));
+        return view('pelatih.jadwal', compact('jadwals'));
     }
 
 public function store(Request $request)
@@ -102,6 +102,6 @@ public function store(Request $request)
     {
         $jadwals = Jadwal::orderBy('tanggal')->orderBy('waktu_awal')->get();
 
-        return view('jadwal.atlet.jadwal', compact('jadwals'));
+        return view('atlet.jadwal', compact('jadwals'));
     }
 }
