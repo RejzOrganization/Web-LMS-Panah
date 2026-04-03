@@ -23,7 +23,7 @@ class Materi extends Model
      * Relasi ke User (Guru pembuat materi)
      * Satu materi dimiliki oleh satu user (Guru)
      */
-    public function guru(): BelongsTo
+    public function pelatih(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

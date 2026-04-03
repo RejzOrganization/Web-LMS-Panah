@@ -3,44 +3,81 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MateriController; // Tambahkan ini
+use App\Http\Controllers\MateriController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BeritaController;
+use App\Models\Berita;
 
-// 1. Halaman Depan & Login
+// 1. Guest Routes (Sebelum Login)
 Route::get('/', function () {
-    return view('welcome');
+    $beritas = Berita::with('user')->latest()->get();
+    return view('welcome', compact('beritas'));
 });
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::middleware(['guest'])->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// 2. Halaman yang Butuh Login (Auth)
+// 2. Protected Routes (Harus Login & Sudah di-Approve)
 Route::middleware(['auth'])->group(function () {
+    
+    // Route Dashboard Utama: Mengarah ke DashboardController@index 
+    // Di dalam index() nanti yang menentukan mau return view atlet, pelatih, admin, atau superAdmin
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
-    // Route untuk mengelola Materi (Guru)
-    Route::post('/materi/store', [MateriController::class, 'store'])->name('materi.store');
+
+    // --- FITUR SUPER ADMIN ---
+    Route::middleware(['can:is-super-admin'])->group(function () {
+        Route::get('/super-admin/dashboard', [DashboardController::class, 'index'])->name('superAdmin.dashboard');
+        Route::post('/admin/approve/{id}', [AdminController::class, 'approve'])->name('admin.approve');
+        Route::post('/admin/reject/{id}', [AdminController::class, 'reject'])->name('admin.reject');
+    });
+
+    // --- FITUR ADMIN (BERITA) ---
+    Route::middleware(['can:is-admin'])->group(function () {
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+    });
+
+    // --- FITUR PELATIH (GURU) ---
+    Route::middleware(['can:is-pelatih'])->group(function () {
+        Route::get('/pelatih/dashboard', [DashboardController::class, 'index'])->name('pelatih.dashboard');
+        
+        // CRUD Materi
+        Route::post('/materi/store', [MateriController::class, 'store'])->name('materi.store');
+        Route::get('/materi/{id}/edit', [MateriController::class, 'edit'])->name('materi.edit');
+        Route::put('/materi/{id}', [MateriController::class, 'update'])->name('materi.update');
+        Route::delete('/materi/{id}', [MateriController::class, 'destroy'])->name('materi.destroy');
+        
+        // CRUD Jadwal Pelatih
+        Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+        Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
+        Route::get('/jadwal/{id}/edit', [JadwalController::class, 'edit'])->name('jadwal.edit');
+        Route::put('/jadwal/{id}', [JadwalController::class, 'update'])->name('jadwal.update');
+        Route::delete('/jadwal/{id}', [JadwalController::class, 'destroy'])->name('jadwal.delete');
+    });
+
+    // --- FITUR ATLET (MURID) ---
+    Route::middleware(['can:is-atlet'])->group(function () {
+        // Ini dashboard atlet yang tadi terhapus/salah
+        Route::get('/atlet/dashboard', [DashboardController::class, 'index'])->name('atlet.dashboard');
+        Route::get('/atlet/jadwal', [JadwalController::class, 'atlet'])->name('jadwal.atlet');
+    });
+
+    // --- SHARED (Detail Materi bisa dilihat Pelatih & Atlet) ---
     Route::get('/materi/{id}', [MateriController::class, 'show'])->name('materi.show');
-    
-    // Opsional: Jika ingin URL khusus
-    Route::get('/murid/dashboard', [DashboardController::class, 'index'])->name('murid.dashboard');
-    Route::get('/guru/dashboard', [DashboardController::class, 'index'])->name('guru.dashboard');
 
-    Route::delete('/materi/{id}', [MateriController::class, 'destroy'])->name('materi.destroy');
-    Route::get('/materi/{id}/edit', [MateriController::class, 'edit'])->name('materi.edit');
-    Route::put('/materi/{id}', [MateriController::class, 'update'])->name('materi.update');
-
-    Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
-    Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
-    Route::get('/jadwal/{id}/edit', [JadwalController::class, 'edit'])->name('jadwal.edit');
-    Route::put('/jadwal/{id}', [JadwalController::class, 'update'])->name('jadwal.update');
-    Route::delete('/jadwal/{id}', [JadwalController::class, 'destroy'])->name('jadwal.delete');
-
-    Route::get('/atlet/jadwal', [JadwalController::class, 'atlet'])->name('jadwal.atlet');
+    Route::middleware(['can:can-manage-news'])->group(function () {
+        Route::post('/berita/store', [BeritaController::class, 'store'])->name('berita.store');
+        Route::delete('/berita/{id}', [BeritaController::class, 'destroy'])->name('berita.destroy');
+    });
 });
 
-// 3. Route untuk Testing Tampilan (Boleh dihapus nanti)
+// 3. Route untuk Testing Tampilan (Path disesuaikan ke folder baru)
 Route::get('/tes-tampilan', function() {
-    return view('dashboard.murid', ['materis' => collect()]);
+    return view('dashboard.atlet.atlet', ['materis' => collect()]);
 });

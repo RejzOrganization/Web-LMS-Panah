@@ -43,9 +43,9 @@ class MateriController extends Controller
     public function show($id)
     {
         // Ambil data materi berdasarkan ID, atau munculkan 404 jika tidak ada
-        $materi = Materi::with('guru')->findOrFail($id);
+        $materi = Materi::with('pelatih')->findOrFail($id);
 
-        return view('dashboard.materi_detail', compact('materi'));
+        return view('dashboard/pelatih.materi_detail', compact('materi'));
     }
 
     public function destroy($id)
@@ -68,7 +68,7 @@ class MateriController extends Controller
     public function edit($id)
     {
         $materi = Materi::findOrFail($id);
-        return view('dashboard.edit_materi', compact('materi'));
+        return view('dashboard/pelatih.edit_materi', compact('materi'));
     }
 
     public function update(Request $request, $id)
@@ -105,6 +105,6 @@ class MateriController extends Controller
 
         $materi->update($data);
 
-        return redirect()->route('guru.dashboard')->with('success', 'Materi berhasil diperbarui!');
+        return redirect()->route('pelatih.dashboard')->with('success', 'Materi berhasil diperbarui!');
     }
 }

@@ -5,8 +5,8 @@
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-0 text-primary">Dashboard Guru</h2>
-            <p class="text-muted">Kelola materi pembelajaran untuk murid-muridmu.</p>
+            <h2 class="fw-bold mb-0 text-primary">Dashboard Pelatih</h2>
+            <p class="text-muted">Kelola materi pembelajaran untuk atlet-atletmu.</p>
         </div>
         <button class="btn btn-primary fw-bold px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambahMateri">
             <i class="bi bi-plus-lg me-1"></i> Tambah Materi Baru

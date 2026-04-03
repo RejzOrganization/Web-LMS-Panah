@@ -22,7 +22,9 @@ class User extends Authenticatable
         'password',
         'role',   
         'level',  
-        'avatar', 
+        'avatar',
+        'is_approved', 
+        'document_path', 
     ];
 
     /**
@@ -45,6 +47,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_approved' => 'boolean',
         ];
     }
 
@@ -53,12 +56,17 @@ class User extends Authenticatable
         return $this->role === 'super_admin'; 
     }
 
-    public function isGuru(): bool 
+    public function isAdmin(): bool 
+{ 
+    return $this->role === 'admin'; 
+}
+
+    public function isPelatih(): bool 
     { 
         return $this->role === 'pelatih'; 
     }
 
-    public function isMurid(): bool 
+    public function isAtlet(): bool 
     { 
         return $this->role === 'atlet'; 
     }
