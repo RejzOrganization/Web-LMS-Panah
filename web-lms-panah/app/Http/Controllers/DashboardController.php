@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Materi;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -12,30 +13,34 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Logika untuk Atlet (Murid)
+        // 1. Atlet (Murid)
         if ($user->role == 'atlet') {
             $materis = Materi::where('level_target', $user->level)
                              ->orderBy('minggu_ke', 'asc')
                              ->get()
                              ->groupBy('minggu_ke');
-
-            return view('dashboard.murid', compact('materis'));
+            return view('dashboard.atlet.atlet', compact('materis'));
         }
 
-        // 2. Logika untuk Pelatih (Guru)
+        // 2. Super Admin
+        if ($user->role == 'super_admin') {
+            $pendingUsers = User::where('is_approved', false)->where('role', '!=', 'super_admin')->get();
+            $allAtlet = User::where('role', 'atlet')->where('is_approved', true)->get();
+            $allPelatih = User::where('role', 'pelatih')->where('is_approved', true)->get();
+            return view('dashboard.superAdmin.superAdmin', compact('pendingUsers', 'allAtlet', 'allPelatih'));
+        }
+
+        // 3. Admin (Berita)
+        if ($user->role == 'admin') {
+            return view('dashboard.admin.admin');
+        }
+
+        // 4. Pelatih (Guru)
         if ($user->role == 'pelatih') {
             $materiSaya = Materi::where('user_id', $user->id)->get();
-            return view('dashboard.guru', compact('materiSaya'));
+            return view('dashboard.pelatih.pelatih', compact('materiSaya'));
         }
 
-        // 3. Logika untuk Super Admin
-        if ($user->role == 'super_admin') {
-            // Pastikan kamu sudah membuat file: resources/views/dashboard/admin.blade.php
-            return view('dashboard.admin');
-        }
-
-        // 4. Pengaman: Jika role tidak dikenali atau None
-        // Kita paksa logout agar tidak terjebak di loop error
         Auth::logout();
         return redirect()->route('login')->with('error', 'Role akun tidak dikenali.');
     }
