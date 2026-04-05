@@ -5,13 +5,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\JadwalController;
-<<<<<<< Updated upstream
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BeritaController;
 use App\Models\Berita;
-=======
+
 use App\Http\Controllers\TugasController;
->>>>>>> Stashed changes
+
 
 // 1. Guest Routes (Sebelum Login)
 Route::get('/', function () {
@@ -75,13 +74,13 @@ Route::middleware(['auth'])->group(function () {
     // --- SHARED (Detail Materi bisa dilihat Pelatih & Atlet) ---
     Route::get('/materi/{id}', [MateriController::class, 'show'])->name('materi.show');
 
-<<<<<<< Updated upstream
+
     Route::middleware(['can:can-manage-news'])->group(function () {
         Route::post('/berita/store', [BeritaController::class, 'store'])->name('berita.store');
         Route::delete('/berita/{id}', [BeritaController::class, 'destroy'])->name('berita.destroy');
         Route::put('/berita/{id}', [BeritaController::class, 'update'])->name('berita.update');
     });
-=======
+
     Route::delete('/materi/{id}', [MateriController::class, 'destroy'])->name('materi.destroy');
     Route::get('/materi/{id}/edit', [MateriController::class, 'edit'])->name('materi.edit');
     Route::put('/materi/{id}', [MateriController::class, 'update'])->name('materi.update');
@@ -102,7 +101,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/atlet/tugas/{id}', [TugasController::class, 'detail'])->name('tugas.detail');
 
     Route::post('/nilai/{id}', [TugasController::class, 'nilai'])->name('tugas.nilai');
->>>>>>> Stashed changes
 });
 
 // 3. Route untuk Testing Tampilan (Path disesuaikan ke folder baru)

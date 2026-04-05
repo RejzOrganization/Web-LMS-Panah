@@ -17,7 +17,8 @@ return new class extends Migration
             $table->integer("pertemuan_ke");
             $table->string('hari');
             $table->date('tanggal');
-            $table->time('waktu');
+            $table->time('waktu_awal');
+            $table->time('waktu_akhir');
             $table->timestamps();
         });
     }
