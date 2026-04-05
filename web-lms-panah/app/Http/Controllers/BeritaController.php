@@ -5,41 +5,91 @@ namespace App\Http\Controllers;
 use App\Models\Berita;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 
 class BeritaController extends Controller
 {
-    // Simpan Berita Baru
     public function store(Request $request)
     {
         $request->validate([
             'judul' => 'required|max:255',
             'isi' => 'required',
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+        ], [
+            'judul.required' => 'Judul berita wajib diisi.',
+            'isi.required' => 'Isi berita tidak boleh kosong.',
+            'gambar.image' => 'File harus berupa gambar.',
+            'gambar.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
 
-        $data = [
-            'user_id' => Auth::id(),
-            'judul' => $request->judul,
-            'isi' => $request->isi,
-        ];
+        try {
+            $data = [
+                'user_id' => Auth::id(),
+                'judul' => $request->judul,
+                'isi' => $request->isi,
+            ];
 
-        if ($request->hasFile('gambar')) {
-            $file = $request->file('gambar');
-            $nama_file = time() . "_" . $file->getClientOriginalName();
-            $file->move(public_path('uploads/berita'), $nama_file);
-            $data['gambar'] = $nama_file;
+            if ($request->hasFile('gambar')) {
+                $path = public_path('uploads/berita');
+                if (!File::isDirectory($path)) {
+                    File::makeDirectory($path, 0777, true, true);
+                }
+                $file = $request->file('gambar');
+                $nama_file = time() . "_" . $file->getClientOriginalName();
+                $file->move($path, $nama_file);
+                $data['gambar'] = $nama_file;
+            }
+
+            Berita::create($data);
+            return back()->with('success', 'Berita berhasil dipublikasikan!');
+        } catch (\Exception $e) {
+            return back()->withInput()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan berita.']);
         }
-
-        Berita::create($data);
-        return back()->with('success', 'Berita berhasil diterbitkan!');
     }
 
-    // Hapus Berita
+    public function update(Request $request, $id)
+    {
+        $berita = Berita::findOrFail($id);
+
+        $request->validate([
+            'judul' => 'required|max:255',
+            'isi' => 'required',
+            'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+        ], [
+            'judul.required' => 'Judul wajib diisi.',
+            'isi.required' => 'Konten berita wajib diisi.',
+            'gambar.max' => 'Gambar maksimal 2MB.',
+        ]);
+
+        try {
+            $data = [
+                'judul' => $request->judul,
+                'isi' => $request->isi,
+            ];
+
+            if ($request->hasFile('gambar')) {
+                // Hapus gambar lama jika ada
+                if ($berita->gambar && file_exists(public_path('uploads/berita/' . $berita->gambar))) {
+                    @unlink(public_path('uploads/berita/' . $berita->gambar));
+                }
+                $file = $request->file('gambar');
+                $nama_file = time() . "_" . $file->getClientOriginalName();
+                $file->move(public_path('uploads/berita'), $nama_file);
+                $data['gambar'] = $nama_file;
+            }
+
+            $berita->update($data);
+            return back()->with('success', 'Berita berhasil diperbarui!');
+        } catch (\Exception $e) {
+            return back()->withInput()->withErrors(['error' => 'Gagal memperbarui berita.']);
+        }
+    }
+
     public function destroy($id)
     {
         $berita = Berita::findOrFail($id);
         if ($berita->gambar && file_exists(public_path('uploads/berita/' . $berita->gambar))) {
-            unlink(public_path('uploads/berita/' . $berita->gambar));
+            @unlink(public_path('uploads/berita/' . $berita->gambar));
         }
         $berita->delete();
         return back()->with('success', 'Berita berhasil dihapus!');
