@@ -15,19 +15,33 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:pelatih,atlet',
-            'level' => 'required|in:Pemula,Menengah,Mahir',
-            'document' => 'required|mimes:pdf|max:10048', // Max 2MB
+            'document' => 'required|mimes:pdf|max:10240', // 10MB
+        ];
+
+        // Validasi tambahan berdasarkan role
+        if ($request->role == 'atlet') {
+            $rules['nisn'] = 'required|unique:users,nisn';
+            $rules['level'] = 'required|in:Pemula,Menengah,Mahir';
+        } else {
+            $rules['phone'] = 'required|numeric';
+        }
+
+        $request->validate($rules, [
+            'nisn.required' => 'NISN wajib diisi untuk pendaftaran Atlet.',
+            'nisn.unique' => 'NISN sudah terdaftar.',
+            'phone.required' => 'Nomor telepon wajib diisi untuk Pelatih.',
+            'document.mimes' => 'Berkas harus dalam format PDF.',
         ]);
 
         $documentPath = null;
         if ($request->hasFile('document')) {
             $file = $request->file('document');
-            $fileName = time() . "_" . $request->name . ".pdf";
+            $fileName = time() . "_" . str_replace(' ', '_', $request->name) . ".pdf";
             $file->move(public_path('uploads/documents'), $fileName);
             $documentPath = 'uploads/documents/' . $fileName;
         }
@@ -37,12 +51,14 @@ class AuthController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
-            'level' => $request->level,
+            'level' => $request->role == 'atlet' ? $request->level : 'None',
+            'nisn' => $request->nisn,
+            'phone' => $request->phone,
             'document_path' => $documentPath,
-            'is_approved' => false, // Default false
+            'is_approved' => false,
         ]);
 
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Mohon tunggu persetujuan Super Admin.');
+        return redirect()->route('login')->with('success', 'Registrasi berhasil! Superadmin akan meninjau data Anda.');
     }
 
     public function login(Request $request)

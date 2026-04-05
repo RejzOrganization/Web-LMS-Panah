@@ -13,19 +13,27 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->string('nisn')->nullable()->unique(); // Untuk Atlet
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone')->nullable(); // Untuk Pelatih
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             
             // --- KOLOM TAMBAHAN UNTUK LMS ---
-            // Role untuk membedakan akses
-            $table->enum('role', ['super_admin','admin', 'pelatih', 'atlet'])->default('atlet');
+            // Role user
+            $table->enum('role', ['super_admin', 'admin', 'pelatih', 'atlet'])->default('atlet');
             
-            // Level pendidikan (khusus murid), jika Guru/Admin isi 'None'
+            // Level untuk Atlet, Pelatih/Admin isi 'None'
             $table->enum('level', ['Pemula', 'Menengah', 'Mahir', 'None'])->default('None');
             
-            // Opsional: Foto profil untuk tampilan dashboard yang lebih profesional
+            // Status Approval Super Admin
+            $table->boolean('is_approved')->default(false);
+            
+            // Path file PDF berkas pendaftaran
+            $table->string('document_path')->nullable();
+            
+            // Avatar Profil
             $table->string('avatar')->nullable();
             // --------------------------------
             

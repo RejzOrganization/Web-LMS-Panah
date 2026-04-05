@@ -74,6 +74,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['can:can-manage-news'])->group(function () {
         Route::post('/berita/store', [BeritaController::class, 'store'])->name('berita.store');
         Route::delete('/berita/{id}', [BeritaController::class, 'destroy'])->name('berita.destroy');
+        Route::put('/berita/{id}', [BeritaController::class, 'update'])->name('berita.update');
     });
 });
 
