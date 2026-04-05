@@ -25,6 +25,8 @@ class User extends Authenticatable
         'avatar',
         'is_approved', 
         'document_path', 
+        'nisn',
+        'phone'
     ];
 
     /**
@@ -57,9 +59,9 @@ class User extends Authenticatable
     }
 
     public function isAdmin(): bool 
-{ 
-    return $this->role === 'admin'; 
-}
+    { 
+        return $this->role === 'admin'; 
+    }
 
     public function isPelatih(): bool 
     { 
