@@ -8,7 +8,9 @@ use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BeritaController;
 use App\Models\Berita;
-
+use App\Http\Controllers\QuizController;
+use App\Http\Controllers\AttemptController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\TugasController;
 
 
@@ -66,19 +68,39 @@ Route::middleware(['auth'])->group(function () {
         Route::get('pelatih/tugas', [TugasController::class, 'index'])->name('tugas.pelatih');
         Route::post('/tugas', [TugasController::class, 'store'])->name('tugas.store');
 
-  
+        Route::post('/nilai/{id}', [TugasController::class, 'nilai'])->name('tugas.nilai');
 
-    Route::post('/nilai/{id}', [TugasController::class, 'nilai'])->name('tugas.nilai');
+        Route::get('/pelatih/quiz', [QuizController::class, 'pelatihIndex'])->name('pelath.quiz.index');
+        Route::post('/pelatih/quiz', [QuizController::class, 'store'])->name('pelatih.quiz.store');
+
+        // EDIT QUIZ
+        Route::get('/pelatih/quiz/{id}/edit', [QuizController::class, 'edit'])->name('pelatih.quiz.edit');
+        Route::put('/pelatih/quiz/{id}', [QuizController::class, 'update'])->name('pelatih.quiz.update');
+        Route::put('/question/{id}', [QuizController::class, 'updateQuestion'])->name('pelatih.question.update');
+
+        // DELETE QUIZ
+        Route::delete('/pelatih/quiz/{id}', [QuizController::class, 'destroy'])->name('pelatih.quiz.delete');
+
+        // DELETE SOAL
+        Route::delete('/question/{id}', [QuizController::class, 'deleteQuestion'])->name('question.delete');
     });
 
     // --- FITUR ATLET (MURID) ---
     Route::middleware(['can:is-atlet'])->group(function () {
         // Ini dashboard atlet yang tadi terhapus/salah
         Route::get('/atlet/dashboard', [DashboardController::class, 'index'])->name('atlet.dashboard');
+
         Route::get('/atlet/jadwal', [JadwalController::class, 'atlet'])->name('jadwal.atlet');
+
         Route::get('atlet/tugas', [TugasController::class, 'atlet'])->name('tugas.atlet');
         Route::post('/kumpul', [TugasController::class, 'kumpul'])->name('tugas.kumpul');
         Route::get('/atlet/tugas/{id}', [TugasController::class, 'detail'])->name('tugas.detail');
+
+        Route::get('/atlet/quiz', [QuizController::class, 'index'])->name('quiz.atlet');
+        Route::get('/quiz/{quizId}/start', [AttemptController::class, 'start'])->name('quiz.start');
+        Route::get('/quiz/{attemptId}/question/{index}', [AttemptController::class, 'question'])->name('quiz.question');
+        Route::post('/quiz/{attemptId}/answer/{index}', [AttemptController::class, 'answer'])->name('quiz.answer');
+        Route::post('/quiz/{attemptId}/submit', [AttemptController::class, 'submit'])->name('quiz.submit');
     });
 
     // --- SHARED (Detail Materi bisa dilihat Pelatih & Atlet) ---
@@ -91,7 +113,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/berita/{id}', [BeritaController::class, 'update'])->name('berita.update');
     });
 
-
+    Route::get('/quiz/{quizId}/leaderboard', [LeaderboardController::class, 'show'])->name('quiz.leaderboard');
 });
 
 // 3. Route untuk Testing Tampilan (Path disesuaikan ke folder baru)
