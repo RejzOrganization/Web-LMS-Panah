@@ -72,4 +72,8 @@ class User extends Authenticatable
     { 
         return $this->role === 'atlet'; 
     }
+    public function attempts()
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
 }
