@@ -34,6 +34,8 @@ class AuthController extends Controller
         $request->validate($rules, [
             'nisn.required' => 'NISN wajib diisi untuk pendaftaran Atlet.',
             'nisn.unique' => 'NISN sudah terdaftar.',
+            'nisn.numeric' => 'NISN hanya boleh berisi angka.',
+            'nisn.digits' => 'NISN harus tepat 10 digit angka.',
             'phone.required' => 'Nomor telepon wajib diisi untuk Pelatih.',
             'document.mimes' => 'Berkas harus dalam format PDF.',
         ]);

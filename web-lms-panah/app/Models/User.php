@@ -26,7 +26,9 @@ class User extends Authenticatable
         'is_approved', 
         'document_path', 
         'nisn',
-        'phone'
+        'phone',
+        'file_cedera',
+        'file_prestasi'
     ];
 
     /**

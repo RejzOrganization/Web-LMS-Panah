@@ -35,6 +35,8 @@ return new class extends Migration
             
             // Avatar Profil
             $table->string('avatar')->nullable();
+            $table->string('file_cedera')->nullable(); // Riwayat Cedera (PDF)
+            $table->string('file_prestasi')->nullable(); // Prestasi (PDF)
             // --------------------------------
             
             $table->rememberToken();
