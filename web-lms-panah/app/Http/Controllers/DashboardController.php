@@ -27,7 +27,11 @@ class DashboardController extends Controller
             $pendingUsers = User::where('is_approved', false)->where('role', '!=', 'super_admin')->get();
             $allAtlet = User::where('role', 'atlet')->where('is_approved', true)->get();
             $allPelatih = User::where('role', 'pelatih')->where('is_approved', true)->get();
-            return view('dashboard.superAdmin.superAdmin', compact('pendingUsers', 'allAtlet', 'allPelatih'));
+            
+            // TAMBAHAN: Ambil data Admin agar tidak error Undefined Variable
+            $allAdmin = User::where('role', 'admin')->get();
+
+            return view('dashboard.superAdmin.superAdmin', compact('pendingUsers', 'allAtlet', 'allPelatih', 'allAdmin'));
         }
 
         // 3. Admin (Berita)

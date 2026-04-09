@@ -7,12 +7,12 @@ use App\Http\Controllers\MateriController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BeritaController;
-use App\Models\Berita;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\TugasController;
-
+use App\Http\Controllers\ProfileController;
+use App\Models\Berita;
 
 // 1. Guest Routes (Sebelum Login)
 Route::get('/', function () {
@@ -32,21 +32,33 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // 2. Protected Routes (Harus Login & Sudah di-Approve)
 Route::middleware(['auth'])->group(function () {
     
-    // Route Dashboard Utama: Mengarah ke DashboardController@index 
-    // Di dalam index() nanti yang menentukan mau return view atlet, pelatih, admin, atau superAdmin
+    // Dashboard Utama (Redirect otomatis di index sesuai role)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // --- FITUR PROFILE (Bisa diakses SEMUA ROLE yang sudah Login) ---
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
 
     // --- FITUR SUPER ADMIN ---
     Route::middleware(['can:is-super-admin'])->group(function () {
         Route::get('/super-admin/dashboard', [DashboardController::class, 'index'])->name('superAdmin.dashboard');
         Route::post('/admin/approve/{id}', [AdminController::class, 'approve'])->name('admin.approve');
         Route::post('/admin/reject/{id}', [AdminController::class, 'reject'])->name('admin.reject');
+        Route::get('/admin/user/edit/{id}', [ProfileController::class, 'editUserByAdmin'])->name('admin.user.edit');
+        Route::get('/profile/{id?}', [ProfileController::class, 'index'])->name('profile.index');
+        
+        // Hapus User (Hanya Super Admin)
+        Route::delete('/superadmin/user/{id}', [AdminController::class, 'destroyUser'])->name('superadmin.user.destroy');
+        Route::delete('/admin/user/{id}', [AdminController::class, 'destroyUser'])->name('admin.user.delete');
     });
+
 
     // --- FITUR ADMIN (BERITA) ---
     Route::middleware(['can:is-admin'])->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     });
+
 
     // --- FITUR PELATIH (GURU) ---
     Route::middleware(['can:is-pelatih'])->group(function () {
@@ -65,37 +77,33 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/jadwal/{id}', [JadwalController::class, 'update'])->name('jadwal.update');
         Route::delete('/jadwal/{id}', [JadwalController::class, 'destroy'])->name('jadwal.delete');
 
+        // Tugas Pelatih
         Route::get('pelatih/tugas', [TugasController::class, 'index'])->name('tugas.pelatih');
         Route::post('/tugas', [TugasController::class, 'store'])->name('tugas.store');
-
         Route::post('/nilai/{id}', [TugasController::class, 'nilai'])->name('tugas.nilai');
 
+        // Quiz Pelatih
         Route::get('/pelatih/quiz', [QuizController::class, 'pelatihIndex'])->name('pelath.quiz.index');
         Route::post('/pelatih/quiz', [QuizController::class, 'store'])->name('pelatih.quiz.store');
-
-        // EDIT QUIZ
         Route::get('/pelatih/quiz/{id}/edit', [QuizController::class, 'edit'])->name('pelatih.quiz.edit');
         Route::put('/pelatih/quiz/{id}', [QuizController::class, 'update'])->name('pelatih.quiz.update');
         Route::put('/question/{id}', [QuizController::class, 'updateQuestion'])->name('pelatih.question.update');
-
-        // DELETE QUIZ
         Route::delete('/pelatih/quiz/{id}', [QuizController::class, 'destroy'])->name('pelatih.quiz.delete');
-
-        // DELETE SOAL
         Route::delete('/question/{id}', [QuizController::class, 'deleteQuestion'])->name('question.delete');
     });
 
+
     // --- FITUR ATLET (MURID) ---
     Route::middleware(['can:is-atlet'])->group(function () {
-        // Ini dashboard atlet yang tadi terhapus/salah
         Route::get('/atlet/dashboard', [DashboardController::class, 'index'])->name('atlet.dashboard');
-
         Route::get('/atlet/jadwal', [JadwalController::class, 'atlet'])->name('jadwal.atlet');
 
+        // Tugas Atlet
         Route::get('atlet/tugas', [TugasController::class, 'atlet'])->name('tugas.atlet');
         Route::post('/kumpul', [TugasController::class, 'kumpul'])->name('tugas.kumpul');
         Route::get('/atlet/tugas/{id}', [TugasController::class, 'detail'])->name('tugas.detail');
 
+        // Quiz Atlet
         Route::get('/atlet/quiz', [QuizController::class, 'index'])->name('quiz.atlet');
         Route::get('/quiz/{quizId}/start', [AttemptController::class, 'start'])->name('quiz.start');
         Route::get('/quiz/{attemptId}/question/{index}', [AttemptController::class, 'question'])->name('quiz.question');
@@ -103,20 +111,20 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/quiz/{attemptId}/submit', [AttemptController::class, 'submit'])->name('quiz.submit');
     });
 
-    // --- SHARED (Detail Materi bisa dilihat Pelatih & Atlet) ---
+
+    // --- SHARED ROUTES (Bisa diakses beberapa Role) ---
     Route::get('/materi/{id}', [MateriController::class, 'show'])->name('materi.show');
+    Route::get('/quiz/{quizId}/leaderboard', [LeaderboardController::class, 'show'])->name('quiz.leaderboard');
 
-
+    // Pengelolaan Berita (Admin & Super Admin)
     Route::middleware(['can:can-manage-news'])->group(function () {
         Route::post('/berita/store', [BeritaController::class, 'store'])->name('berita.store');
         Route::delete('/berita/{id}', [BeritaController::class, 'destroy'])->name('berita.destroy');
         Route::put('/berita/{id}', [BeritaController::class, 'update'])->name('berita.update');
     });
-
-    Route::get('/quiz/{quizId}/leaderboard', [LeaderboardController::class, 'show'])->name('quiz.leaderboard');
 });
 
-// 3. Route untuk Testing Tampilan (Path disesuaikan ke folder baru)
+// 3. Route untuk Testing Tampilan
 Route::get('/tes-tampilan', function() {
     return view('dashboard.atlet.atlet', ['materis' => collect()]);
 });

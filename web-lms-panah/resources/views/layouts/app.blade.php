@@ -175,14 +175,19 @@
             @auth
                 <div class="nav-label">Menu {{ ucfirst(Auth::user()->role) }}</div>
                 
+                {{-- Menu Khusus Super Admin --}}
                 @if(Auth::user()->role == 'super_admin')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-shield-lock"></i> Panel Super Admin
                     </a>
+
+                {{-- Menu Khusus Admin Berita --}}
                 @elseif(Auth::user()->role == 'admin')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-newspaper"></i> Kelola Berita
                     </a>
+
+                {{-- Menu Khusus Pelatih --}}
                 @elseif(Auth::user()->role == 'pelatih')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-person-video3"></i> Dashboard Pelatih
@@ -190,7 +195,9 @@
                     <a href="{{ route('jadwal.index') }}" class="nav-item-link {{ Request::is('jadwal*') ? 'active' : '' }}">
                         <i class="bi bi-calendar-event"></i> Jadwal Latihan
                     </a>
-                @else
+
+                {{-- Menu Khusus Atlet --}}
+                @elseif(Auth::user()->role == 'atlet')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-mortarboard"></i> Dashboard Atlet
                     </a>
@@ -198,13 +205,27 @@
                         <i class="bi bi-calendar-check"></i> Jadwal Latihan
                     </a>
                 @endif
+
+                {{-- MENU INI BISA DIAKSES SEMUA ROLE TERMASUK ATLET --}}
+                <div class="nav-label">Konfigurasi Akun</div>
+                <a href="{{ route('profile.index') }}" class="nav-item-link {{ Request::is('profile*') ? 'active' : '' }}">
+                    <i class="bi bi-person-gear"></i> Edit Profil
+                </a>
             @endauth
         </div>
 
         <div class="sidebar-footer">
             @auth
                 <div class="d-flex align-items-center mb-3 px-2">
-                    <i class="bi bi-person-circle fs-3 text-primary me-2"></i>
+                    {{-- Perbaikan Foto Profil Sidebar --}}
+                    @if(Auth::user()->avatar)
+                        <img src="{{ asset('uploads/avatars/'.Auth::user()->avatar) }}?v={{ time() }}" 
+                            class="rounded-circle me-2 border border-2 border-primary" 
+                            style="width: 38px; height: 38px; object-fit: cover;">
+                    @else
+                        <i class="bi bi-person-circle fs-3 text-primary me-2"></i>
+                    @endif
+                    
                     <div class="overflow-hidden">
                         <p class="mb-0 fw-bold small text-dark text-truncate">{{ Auth::user()->name }}</p>
                         <span class="text-muted" style="font-size: 0.65rem;">{{ strtoupper(Auth::user()->role) }}</span>

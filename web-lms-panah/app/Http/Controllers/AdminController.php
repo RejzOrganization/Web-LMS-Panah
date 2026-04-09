@@ -24,4 +24,16 @@ class AdminController extends Controller
         $user->delete();
         return back()->with('error', 'Registrasi user ditolak dan data dihapus.');
     }
+
+    public function destroyUser($id) {
+        $user = User::findOrFail($id);
+        if($user->role == 'super_admin') return back()->with('error', 'Tidak bisa menghapus sesama Super Admin!');
+        
+        // Hapus file berkas jika ada
+        if($user->document_path) @unlink(public_path($user->document_path));
+        if($user->avatar) @unlink(public_path('uploads/avatars/'.$user->avatar));
+        
+        $user->delete();
+        return back()->with('success', 'User berhasil dihapus!');
+    }
 }
