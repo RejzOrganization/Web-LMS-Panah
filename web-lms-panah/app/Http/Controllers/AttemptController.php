@@ -16,30 +16,23 @@ class AttemptController extends Controller
         $quiz = Quiz::findOrFail($quizId);
         $userId = auth()->id();
 
-        $attempt = QuizAttempt::where('quiz_id', $quizId)
+        $lastAttempt = QuizAttempt::where('quiz_id', $quizId)
             ->where('user_id', $userId)
+            ->latest()
             ->first();
 
-        if (!$attempt) {
-            $attempt = QuizAttempt::create([
-                'quiz_id' => $quizId,
-                'user_id' => $userId,
-                'attempt_number' => 1,
-                'attempt_left' => $quiz->max_attempt - 1,
-                'started_at' => now()
-            ]);
-        } else {
-            if ($attempt->attempt_left <= 0) {
-                return back()->with('error', 'Kesempatan habis');
-            }
-
-            $attempt->decrement('attempt_left');
-            $attempt->increment('attempt_number');
-
-            $attempt->update([
-                'started_at' => now()
-            ]);
+        // ❌ kalau sudah mencapai max
+        if ($lastAttempt && $lastAttempt->attempt_number >= $quiz->max_attempt) {
+            return back()->with('error', 'Kesempatan habis');
         }
+
+        // ✅ buat attempt baru
+        $attempt = QuizAttempt::create([
+            'quiz_id' => $quizId,
+            'user_id' => $userId,
+            'attempt_number' => $lastAttempt ? $lastAttempt->attempt_number + 1 : 1,
+            'started_at' => now()
+        ]);
 
         $questionIds = $quiz->questions()
             ->inRandomOrder()
@@ -53,8 +46,17 @@ class AttemptController extends Controller
 
     public function question($attemptId, $index)
     {
-        // 🔥 FIX: load answers supaya bisa auto checked di blade
-        $attempt = QuizAttempt::with('answers')->findOrFail($attemptId);
+        $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
+
+        // ✅ LOCK kalau sudah selesai
+        if ($attempt->finished_at) {
+            return redirect()->route('quiz.result', $attemptId);
+        }
+
+        // ✅ CEK WAKTU HABIS
+        if ($this->isTimeUp($attempt)) {
+            return redirect()->route('quiz.submit', $attemptId);
+        }
 
         $questionIds = session('quiz_'.$attemptId);
 
@@ -75,10 +77,16 @@ class AttemptController extends Controller
 
     public function answer(Request $request, $attemptId, $index)
     {
-        // 🔥 VALIDASI (biar aman)
         $request->validate([
             'option_id' => 'required|exists:options,id'
         ]);
+
+        $attempt = QuizAttempt::findOrFail($attemptId);
+
+        // ✅ CEK WAKTU HABIS (ANTI CHEAT)
+        if ($this->isTimeUp($attempt)) {
+            return redirect()->route('quiz.submit', $attemptId);
+        }
 
         $questionIds = session('quiz_'.$attemptId);
 
@@ -103,7 +111,14 @@ class AttemptController extends Controller
 
     public function submit($attemptId)
     {
-        $attempt = QuizAttempt::with('answers')->findOrFail($attemptId);
+        $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
+
+        // ✅ HANDLE kalau waktu habis
+        if ($this->isTimeUp($attempt)) {
+            $attempt->update([
+                'finished_at' => now()
+            ]);
+        }
 
         $questionIds = session('quiz_'.$attemptId);
         $total = $questionIds ? count($questionIds) : 0;
@@ -128,5 +143,18 @@ class AttemptController extends Controller
         session()->forget('quiz_'.$attemptId);
 
         return view('atlet.quiz.result', compact('attempt', 'score'));
+    }
+
+    // ================= HELPER =================
+    private function isTimeUp($attempt)
+    {
+        if (!$attempt->quiz->time_limit || !$attempt->started_at) {
+            return false;
+        }
+
+        $timeLimit = $attempt->quiz->time_limit * 60;
+        $elapsed = now()->diffInSeconds($attempt->started_at);
+
+        return $elapsed >= $timeLimit;
     }
 }
