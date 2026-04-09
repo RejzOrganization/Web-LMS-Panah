@@ -12,7 +12,12 @@ class QuizController extends Controller
     // list quiz untuk atlet
     public function index()
     {
-        $quizzes = Quiz::latest()->get();
+        $userId = auth()->id();
+
+        $quizzes = Quiz::with(['attempts' => function ($query) use ($userId) {
+            $query->where('user_id', $userId)
+                ->latest();
+        }])->latest()->get();
 
         return view('atlet.quiz.index', compact('quizzes'));
     }

@@ -33,6 +33,9 @@
             <form method="POST" action="{{ route('quiz.answer', [$attempt->id, $index]) }}" id="quizForm">
                 @csrf
 
+                {{-- hidden flag auto submit --}}
+                <input type="hidden" name="auto_submit" value="1">
+
                 {{-- OPTIONS --}}
                 @foreach($question->options as $option)
                 <div class="mb-3">
@@ -105,9 +108,15 @@
 <script>
 document.addEventListener("DOMContentLoaded", function() {
 
-    // ================= TIMER =================
-    @if($attempt->quiz->time_limit)
-        let duration = {{ $attempt->quiz->time_limit * 60 }};
+    // ================= TIMER FIX =================
+    @if($attempt->quiz->time_limit && $attempt->started_at)
+
+        let startedAt = new Date("{{ $attempt->started_at }}").getTime();
+        let now = new Date().getTime();
+
+        let duration = {{ $attempt->quiz->time_limit * 60 }} - Math.floor((now - startedAt) / 1000);
+
+        if (duration < 0) duration = 0;
 
         let timer = setInterval(function() {
             let minutes = Math.floor(duration / 60);
@@ -116,22 +125,33 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('timer').innerText =
                 minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
 
-            if (--duration < 0) {
+            if (duration <= 0) {
                 clearInterval(timer);
                 alert("Waktu habis!");
-                window.location.href = "{{ route('quiz.submit', $attempt->id) }}";
+
+                // ✅ FIX: submit POST (bukan redirect GET)
+                document.getElementById('quizForm').submit();
             }
+
+            duration--;
         }, 1000);
+
     @endif
 
 
     // ================= VALIDASI WAJIB PILIH =================
     document.getElementById('quizForm').addEventListener('submit', function(e) {
-        let checked = document.querySelector('input[name="option_id"]:checked');
 
-        if (!checked) {
-            e.preventDefault();
-            alert("Silakan pilih jawaban dulu!");
+        // kalau auto submit (timer habis), skip validasi
+        let autoSubmit = document.querySelector('input[name="auto_submit"]').value;
+
+        if (!autoSubmit) {
+            let checked = document.querySelector('input[name="option_id"]:checked');
+
+            if (!checked) {
+                e.preventDefault();
+                alert("Silakan pilih jawaban dulu!");
+            }
         }
     });
 
@@ -144,7 +164,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 method: "POST",
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({
                     option_id: this.value
