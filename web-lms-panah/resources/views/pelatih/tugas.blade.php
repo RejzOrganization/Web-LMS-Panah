@@ -2,10 +2,12 @@
 
 @section('content')
 <div class="container py-4">
-
+    <div>
+        <h2 class="fw-bold text-primary mb-0">Manajemen Tugas</h2>
+        <p class="text-muted">Kelola tugas untuk atlet</p>
+    </div>
     <div class="card shadow border-0 rounded-3">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold mb-0">Kelola Tugas</h5>
             <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 + Tambah Tugas
             </button>
@@ -13,12 +15,26 @@
 
         <div class="card-body">
 
-            {{-- ALERT --}}
             @if(session('success'))
                 <script>
                     Swal.fire('Berhasil', '{{ session('success') }}', 'success');
                 </script>
             @endif
+
+            <form method="GET" action="{{ route('tugas.pelatih') }}" class="mb-3">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        class="form-control" 
+                        placeholder="Cari tugas..."
+                        value="{{ $search ?? '' }}"
+                    >
+                    <button class="btn btn-primary">
+                        🔍
+                    </button>
+                </div>
+            </form>
 
             {{-- LIST TUGAS --}}
             @foreach($tugas as $t)
@@ -27,9 +43,8 @@
 
                     <h5 class="fw-bold">{{ $t->judul }}</h5>
                     <p class="text-muted">{{ $t->deskripsi }}</p>
-                    <small>Deadline: {{ $t->deadline }}</small>
-
-                    {{-- FILE --}}
+                    <small>Deadline: {{ $t->deadline }}</small><br>
+                    <small class="text-primary">Minggu {{ $t->minggu ?? '-' }}</small>
                     @if($t->file)
                         <div class="mt-2">
                             <a href="{{ asset('uploads/tugas/'.$t->file) }}" target="_blank">
@@ -40,15 +55,13 @@
 
                     <hr>
 
-                    {{-- 🔥 ACTION BUTTON --}}
+                    {{-- ACTION BUTTON --}}
                     <div class="d-flex gap-2 mb-3">
                         
-                        {{-- EDIT --}}
                         <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#edit{{ $t->id }}">
                             <i class="bi bi-pencil"></i> Edit
                         </button>
 
-                        {{-- DELETE --}}
                         <form action="{{ route('tugas.delete', $t->id) }}" method="POST" class="form-delete">
                             @csrf
                             @method('DELETE')
@@ -59,7 +72,7 @@
 
                     </div>
 
-                    {{-- 🔥 MODAL EDIT --}}
+                    {{-- MODAL EDIT --}}
                     <div class="modal fade" id="edit{{ $t->id }}">
                         <div class="modal-dialog">
                             <form method="POST" action="{{ route('tugas.update', $t->id) }}" enctype="multipart/form-data">
@@ -79,6 +92,8 @@
 
                                         <input type="date" name="deadline" class="form-control mb-2" value="{{ $t->deadline }}" required>
 
+                                        <input type="number" name="minggu" class="form-control mb-2" value="{{ $t->minggu }}" placeholder="Minggu ke-" required>
+
                                         <input type="file" name="file" class="form-control mb-2">
 
                                         @if($t->file)
@@ -88,17 +103,13 @@
                                     </div>
 
                                     <div class="modal-footer">
-
-                                        {{-- TOMBOL KEMBALI --}}
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                            <i class=""></i> Kembali
+                                            Kembali
                                         </button>
 
-                                        {{-- TOMBOL UPDATE --}}
                                         <button class="btn btn-primary">
                                             <i class="bi bi-save"></i> Update
                                         </button>
-
                                     </div>
                                 </div>
                             </form>
@@ -125,7 +136,6 @@
                         </button>
                     </div>
 
-                    {{-- MODAL NILAI --}}
                     <div class="modal fade" id="nilai{{ $p->id }}">
                         <div class="modal-dialog">
                             <form method="POST" action="{{ route('tugas.nilai', $p->id) }}">
@@ -136,7 +146,6 @@
                                     </div>
                                     <div class="modal-body">
                                         <input type="number" name="nilai" class="form-control mb-2" placeholder="Nilai">
-
                                         <textarea name="komentar" class="form-control" placeholder="Komentar"></textarea>
                                     </div>
                                     <div class="modal-footer">
@@ -146,7 +155,6 @@
                             </form>
                         </div>
                     </div>
-
                     @endforeach
 
                 </div>
@@ -176,6 +184,8 @@
 
                     <input type="date" name="deadline" class="form-control mb-2" required>
 
+                    <input type="number" name="minggu" class="form-control mb-2" placeholder="Minggu ke-" required>
+
                     <input type="file" name="file" class="form-control">
 
                 </div>
@@ -188,7 +198,6 @@
     </div>
 </div>
 
-{{-- 🔥 SCRIPT DELETE --}}
 <script>
 document.querySelectorAll('.btn-delete').forEach(button => {
     button.addEventListener('click', function() {

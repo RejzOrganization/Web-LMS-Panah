@@ -41,7 +41,7 @@
             @if($jawaban)
 
                 <div class="alert alert-success">
-                    ✅ Tugas sudah dikumpulkan
+                    Tugas sudah dikumpulkan
                 </div>
 
                 <div class="bg-light p-3 rounded">

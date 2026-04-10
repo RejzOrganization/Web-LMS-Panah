@@ -25,7 +25,6 @@ class QuizAttempt extends Model
         return $this->belongsTo(User::class);
     }
 
-    // attempt punya banyak jawaban
     public function answers()
     {
         return $this->hasMany(Answer::class, 'attempt_id');

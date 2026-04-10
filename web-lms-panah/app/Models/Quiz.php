@@ -11,7 +11,9 @@ class Quiz extends Model
         'description',
         'time_limit',
         'max_attempt',
-        'created_by'
+        'created_by',
+        'is_active',
+        'minggu'
     ];
 
     // relasi ke pelatih
@@ -20,13 +22,11 @@ class Quiz extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    // quiz punya banyak soal
     public function questions()
     {
         return $this->hasMany(Question::class);
     }
 
-    // quiz punya banyak attempt
     public function attempts()
     {
         return $this->hasMany(QuizAttempt::class);

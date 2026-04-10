@@ -2,15 +2,12 @@
 
 @section('content')
 <div class="container py-4">
-
-    <div class="card shadow border-0 rounded-4">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold">Kelola Jadwal</h5>
+        <div>
+            <h2 class="fw-bold text-primary mb-0">Manajemen Jadwal</h2>
+            <p class="text-muted">Kelola jadwal untuk atlet</p>
         </div>
-
+    <div class="card shadow border-0 rounded-4">
         <div class="card-body">
-
-            {{-- FORM TAMBAH --}}
             <form action="{{ route('jadwal.store') }}" method="POST" class="mb-4">
                 @csrf
                 <div class="row g-2">
@@ -50,7 +47,6 @@
                 </div>
             </form>
 
-            {{-- TABEL --}}
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
@@ -74,8 +70,6 @@
                                 </span>
                             </td>
                             <td class="text-center">
-
-                                {{-- BUTTON EDIT --}}
                                 <button 
                                     class="btn btn-warning btn-sm rounded-3"
                                     data-bs-toggle="modal"
@@ -92,8 +86,6 @@
 
                             </td>
                         </tr>
-
-                        {{-- MODAL EDIT --}}
                         <div class="modal fade" id="editModal{{ $j->id }}" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content rounded-4 border-0 shadow">
