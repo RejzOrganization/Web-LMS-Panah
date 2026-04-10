@@ -9,40 +9,36 @@
         </script>
     @endif
 
-    @foreach($tugas as $t)
-    <div class="card mb-3 shadow border-0">
-        <div class="card-body">
+    @foreach($tugas as $item)
+        <div class="card shadow border-0 mb-3">
+            <div class="card-body">
 
-            <h5 class="fw-bold">{{ $t->judul }}</h5>
-            <p>{{ $t->deskripsi }}</p>
-            <small>Deadline: {{ $t->deadline }}</small>
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="fw-bold">{{ $item->judul }}</h5>
 
-            @if($t->file)
-                <div>
-                    <a href="{{ asset('uploads/tugas/'.$t->file) }}">📎 Download</a>
+                    {{-- STATUS --}}
+                    @if($item->pengumpulan->count() > 0)
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> Sudah Dikerjakan
+                        </span>
+                    @else
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-hourglass-split"></i> Belum Dikerjakan
+                        </span>
+                    @endif
                 </div>
-            @endif
 
-            <hr>
+                <p>{{ $item->deskripsi }}</p>
+                <small>Deadline: {{ $item->deadline }}</small>
 
-            {{-- FORM KUMPUL --}}
-            <form method="POST" action="{{ route('tugas.kumpul') }}" enctype="multipart/form-data">
-                @csrf
-                <input type="hidden" name="tugas_id" value="{{ $t->id }}">
-                <a href="{{ route('tugas.detail', $t->id) }}" class="btn btn-primary btn-sm">
+                <hr>
+
+                <a href="{{ route('tugas.detail', $item->id) }}" class="btn btn-primary btn-sm">
                     Lihat Detail
                 </a>
 
-            </form>
-            {{-- HASIL --}}
-            @php
-                $jawaban = $t->pengumpulan->where('user_id', auth()->id())->first();
-            @endphp
-
-
-
+            </div>
         </div>
-    </div>
     @endforeach
 
 </div>
