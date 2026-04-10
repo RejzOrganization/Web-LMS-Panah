@@ -46,7 +46,6 @@
 
                     <div class="d-flex justify-content-between">
 
-                        {{-- BUTTON START --}}
                         @if($remaining <= 0)
                             <button class="btn btn-secondary" disabled>
                                 Kesempatan Habis
@@ -57,7 +56,6 @@
                             </a>
                         @endif
 
-                        {{-- LEADERBOARD --}}
                         <a href="{{ route('quiz.leaderboard', $quiz->id) }}" class="btn btn-outline-secondary">
                             Leaderboard
                         </a>

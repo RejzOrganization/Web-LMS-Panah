@@ -50,7 +50,6 @@
                 </div>
                 @endforeach
 
-                {{-- NAV BUTTON --}}
                 <div class="d-flex justify-content-between mt-4">
 
                     {{-- PREV --}}
@@ -104,11 +103,10 @@
 
 </div>
 
-{{-- ================== SCRIPT ================== --}}
 <script>
 document.addEventListener("DOMContentLoaded", function() {
 
-    // ================= TIMER FIX =================
+    //  TIMER FIX 
     @if($attempt->quiz->time_limit && $attempt->started_at)
 
         let startedAt = new Date("{{ $attempt->started_at }}").getTime();
@@ -129,7 +127,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 clearInterval(timer);
                 alert("Waktu habis!");
 
-                // ✅ FIX: submit POST (bukan redirect GET)
                 document.getElementById('quizForm').submit();
             }
 
@@ -139,10 +136,9 @@ document.addEventListener("DOMContentLoaded", function() {
     @endif
 
 
-    // ================= VALIDASI WAJIB PILIH =================
+    // VALIDASI WAJIB PILIH 
     document.getElementById('quizForm').addEventListener('submit', function(e) {
 
-        // kalau auto submit (timer habis), skip validasi
         let autoSubmit = document.querySelector('input[name="auto_submit"]').value;
 
         if (!autoSubmit) {
@@ -156,7 +152,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
 
-    // ================= AUTO SAVE =================
+    //  AUTO SAVE 
     document.querySelectorAll('input[name="option_id"]').forEach(radio => {
         radio.addEventListener('change', function() {
 
@@ -177,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
 
-    // ================= DISABLE NEXT =================
+    //  DISABLE NEXT 
     const nextBtn = document.getElementById('nextBtn');
 
     function checkAnswer() {

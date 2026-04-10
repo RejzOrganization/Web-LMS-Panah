@@ -195,6 +195,12 @@
                     <a href="{{ route('jadwal.index') }}" class="nav-item-link {{ Request::is('jadwal*') ? 'active' : '' }}">
                         <i class="bi bi-calendar-event"></i> Jadwal Latihan
                     </a>
+                    <a href="{{ route('tugas.pelatih') }}" class="nav-item-link {{ Request::is('pelatih/tugas*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-check"></i> Tugas
+                    </a>
+                    <a href="{{ route('pelatih.quiz.index') }}" class="nav-item-link {{ Request::is('pelatih/quiz*') ? 'active' : '' }}">
+                        <i class="bi bi-ui-checks"></i> Quiz
+                    </a>
 
                 {{-- Menu Khusus Atlet --}}
                 @elseif(Auth::user()->role == 'atlet')
@@ -203,6 +209,12 @@
                     </a>
                     <a href="{{ route('jadwal.atlet') }}" class="nav-item-link {{ Request::is('atlet/jadwal*') ? 'active' : '' }}">
                         <i class="bi bi-calendar-check"></i> Jadwal Latihan
+                    </a>
+                    <a href="{{ route('tugas.atlet') }}" class="nav-item-link {{ Request::is('atlet/tugas*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-check"></i> Tugas
+                    </a>
+                    <a href="{{ route('quiz.atlet') }}" class="nav-item-link {{ Request::is('atlet/quiz*') ? 'active' : '' }}">
+                        <i class="bi bi-ui-checks"></i> Quiz
                     </a>
                 @endif
 

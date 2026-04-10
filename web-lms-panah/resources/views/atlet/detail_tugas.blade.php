@@ -9,7 +9,15 @@
             Swal.fire('Oops', '{{ session('error') }}', 'error');
         </script>
     @endif
-
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     @if(session('success'))
         <script>
             Swal.fire('Berhasil', '{{ session('success') }}', 'success');
@@ -30,8 +38,6 @@
             @endif
 
             <hr>
-
-            {{-- 🔥 CEK SUDAH KUMPUL --}}
             @if($jawaban)
 
                 <div class="alert alert-success">

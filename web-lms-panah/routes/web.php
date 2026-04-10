@@ -79,11 +79,14 @@ Route::middleware(['auth'])->group(function () {
 
         // Tugas Pelatih
         Route::get('pelatih/tugas', [TugasController::class, 'index'])->name('tugas.pelatih');
+        Route::get('/pelatih/tugas/{id}/edit', [TugasController::class, 'edit'])->name('tugas.edit');
+        Route::put('/pelatih/tugas/{id}', [TugasController::class, 'update'])->name('tugas.update');
+        Route::delete('/pelatih/tugas/{id}', [TugasController::class, 'destroy'])->name('tugas.delete');
         Route::post('/tugas', [TugasController::class, 'store'])->name('tugas.store');
         Route::post('/nilai/{id}', [TugasController::class, 'nilai'])->name('tugas.nilai');
 
         // Quiz Pelatih
-        Route::get('/pelatih/quiz', [QuizController::class, 'pelatihIndex'])->name('pelath.quiz.index');
+        Route::get('/pelatih/quiz', [QuizController::class, 'pelatihIndex'])->name('pelatih.quiz.index');
         Route::post('/pelatih/quiz', [QuizController::class, 'store'])->name('pelatih.quiz.store');
         Route::get('/pelatih/quiz/{id}/edit', [QuizController::class, 'edit'])->name('pelatih.quiz.edit');
         Route::put('/pelatih/quiz/{id}', [QuizController::class, 'update'])->name('pelatih.quiz.update');

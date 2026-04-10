@@ -45,23 +45,20 @@
                     </div>
 
                     {{-- AKSI --}}
-                    <div class="text-end">
+                    <div class="d-flex gap-2">
 
-                        <a href="{{ route('pelatih.quiz.edit', $quiz->id) }}"
-                           class="btn btn-sm btn-warning me-1">
+                        <a href="{{ route('quiz.leaderboard', $quiz->id) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-trophy"></i> Leaderboard
+                        </a>
+
+                        <a href="{{ route('pelatih.quiz.edit', $quiz->id) }}" class="btn btn-warning btn-sm">
                             Edit
                         </a>
 
-                        <form action="{{ route('pelatih.quiz.delete', $quiz->id) }}"
-                              method="POST"
-                              class="d-inline">
+                        <form action="{{ route('pelatih.quiz.delete', $quiz->id) }}" method="POST">
                             @csrf
                             @method('DELETE')
-
-                            <button type="button"
-                                    class="btn btn-sm btn-danger btn-delete">
-                                Hapus
-                            </button>
+                            <button class="btn btn-danger btn-sm">Hapus</button>
                         </form>
 
                     </div>

@@ -4,8 +4,8 @@
 <div class="container py-4">
 
     <div class="card shadow border-0 rounded-3">
-        <div class="card-header bg-primary text-white d-flex justify-content-between">
-            <h5 class="fw-bold">Kelola Tugas</h5>
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Kelola Tugas</h5>
             <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 + Tambah Tugas
             </button>
@@ -39,6 +39,71 @@
                     @endif
 
                     <hr>
+
+                    {{-- 🔥 ACTION BUTTON --}}
+                    <div class="d-flex gap-2 mb-3">
+                        
+                        {{-- EDIT --}}
+                        <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#edit{{ $t->id }}">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+
+                        {{-- DELETE --}}
+                        <form action="{{ route('tugas.delete', $t->id) }}" method="POST" class="form-delete">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button" class="btn btn-sm btn-danger btn-delete">
+                                <i class="bi bi-trash"></i> Hapus
+                            </button>
+                        </form>
+
+                    </div>
+
+                    {{-- 🔥 MODAL EDIT --}}
+                    <div class="modal fade" id="edit{{ $t->id }}">
+                        <div class="modal-dialog">
+                            <form method="POST" action="{{ route('tugas.update', $t->id) }}" enctype="multipart/form-data">
+                                @csrf
+                                @method('PUT')
+
+                                <div class="modal-content">
+                                    <div class="modal-header bg-warning">
+                                        <h5 class="fw-bold">Edit Tugas</h5>
+                                    </div>
+
+                                    <div class="modal-body">
+
+                                        <input type="text" name="judul" class="form-control mb-2" value="{{ $t->judul }}" required>
+
+                                        <textarea name="deskripsi" class="form-control mb-2" required>{{ $t->deskripsi }}</textarea>
+
+                                        <input type="date" name="deadline" class="form-control mb-2" value="{{ $t->deadline }}" required>
+
+                                        <input type="file" name="file" class="form-control mb-2">
+
+                                        @if($t->file)
+                                            <small>File lama: {{ $t->file }}</small>
+                                        @endif
+
+                                    </div>
+
+                                    <div class="modal-footer">
+
+                                        {{-- TOMBOL KEMBALI --}}
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            <i class=""></i> Kembali
+                                        </button>
+
+                                        {{-- TOMBOL UPDATE --}}
+                                        <button class="btn btn-primary">
+                                            <i class="bi bi-save"></i> Update
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
 
                     {{-- PENGUMPULAN --}}
                     <h6 class="fw-bold">Pengumpulan Atlet</h6>
@@ -122,5 +187,27 @@
         </form>
     </div>
 </div>
+
+{{-- 🔥 SCRIPT DELETE --}}
+<script>
+document.querySelectorAll('.btn-delete').forEach(button => {
+    button.addEventListener('click', function() {
+        let form = this.closest('form');
+
+        Swal.fire({
+            title: 'Yakin?',
+            text: "Tugas akan dihapus!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    });
+});
+</script>
 
 @endsection

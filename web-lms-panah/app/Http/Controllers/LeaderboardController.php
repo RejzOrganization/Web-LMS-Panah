@@ -20,8 +20,9 @@ class LeaderboardController extends Controller
             ->get();**/
         $leaderboard = QuizAttempt::with('user')
             ->selectRaw('user_id, MAX(score) as score, MIN(finished_at) as finished_at')
+            ->addSelect('user_id')
             ->where('quiz_id', $quizId)
-            ->whereNotNull('score')
+            ->whereNotNull('finished_at')
             ->groupBy('user_id')
             ->orderByDesc('score')
             ->orderBy('finished_at')

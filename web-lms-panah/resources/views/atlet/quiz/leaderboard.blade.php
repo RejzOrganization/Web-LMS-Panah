@@ -4,9 +4,15 @@
 <div class="container py-4">
 
     <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold mb-0">Leaderboard</h4>
 
-            <h4 class="fw-bold mb-4">Leaderboard</h4>
+            <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+
+        <div class="card-body">
 
             <table class="table table-hover">
                 <thead>

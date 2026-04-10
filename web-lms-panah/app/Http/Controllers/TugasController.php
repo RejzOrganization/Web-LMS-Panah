@@ -54,15 +54,31 @@ class TugasController extends Controller
     // =========================
     public function atlet()
     {
-        $tugas = Tugas::latest()->get();
+        $tugas = Tugas::with(['pengumpulan' => function($q) {
+            $q->where('user_id', Auth::id());
+        }])->latest()->get();
+
         return view('atlet.tugas', compact('tugas'));
     }
 
     // =========================
     // 🧍 ATLET - KUMPULKAN
     // =========================
-   public function kumpul(Request $request)
-    { 
+    public function kumpul(Request $request)
+    {
+        // 🔥 VALIDASI DASAR
+        $request->validate([
+            'tugas_id' => 'required|exists:tugas,id',
+            'jawaban_text' => 'nullable|string',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,zip,jpg,png|max:2048',
+            'link' => 'nullable|url'
+        ]);
+
+        // 🔥 VALIDASI KHUSUS: MINIMAL 1 HARUS DIISI
+        if (!$request->jawaban_text && !$request->file && !$request->link) {
+            return back()->with('error', 'Minimal isi salah satu: jawaban, file, atau link!');
+        }
+
         // 🔥 CEK SUDAH PERNAH KUMPUL
         $cek = PengumpulanTugas::where('tugas_id', $request->tugas_id)
                 ->where('user_id', Auth::id())
@@ -74,6 +90,7 @@ class TugasController extends Controller
 
         $fileName = null;
 
+        // upload file
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = time().'_'.$file->getClientOriginalName();
@@ -120,5 +137,60 @@ class TugasController extends Controller
                 ->first();
 
         return view('atlet.detail_tugas', compact('tugas', 'jawaban'));
+    }
+    public function edit($id)
+    {
+        $tugas = Tugas::findOrFail($id);
+
+        // pastikan hanya pemilik yang bisa edit
+        if ($tugas->user_id != Auth::id()) {
+            abort(403);
+        }
+
+        return view('pelatih.edit_tugas', compact('tugas'));
+    }
+    public function update(Request $request, $id)
+    {
+        $tugas = Tugas::findOrFail($id);
+
+        if ($tugas->user_id != Auth::id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'judul' => 'required',
+            'deskripsi' => 'required',
+            'deadline' => 'required|date'
+        ]);
+
+        $fileName = $tugas->file;
+
+        // jika upload file baru
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = time().'_'.$file->getClientOriginalName();
+            $file->move(public_path('uploads/tugas'), $fileName);
+        }
+
+        $tugas->update([
+            'judul' => $request->judul,
+            'deskripsi' => $request->deskripsi,
+            'deadline' => $request->deadline,
+            'file' => $fileName
+        ]);
+
+        return redirect()->route('tugas.pelatih')->with('success', 'Tugas berhasil diupdate!');
+    }
+    public function destroy($id)
+    {
+        $tugas = Tugas::findOrFail($id);
+
+        if ($tugas->user_id != Auth::id()) {
+            abort(403);
+        }
+
+        $tugas->delete();
+
+        return back()->with('success', 'Tugas berhasil dihapus!');
     }
 }
