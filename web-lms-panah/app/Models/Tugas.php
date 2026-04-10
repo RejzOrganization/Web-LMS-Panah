@@ -13,7 +13,8 @@ class Tugas extends Model
         'judul',
         'deskripsi',
         'deadline',
-        'file'
+        'file',
+        'minggu'
     ];
 
     // relasi ke pengumpulan

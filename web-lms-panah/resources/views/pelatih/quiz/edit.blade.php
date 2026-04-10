@@ -38,14 +38,12 @@
             <form method="POST" action="{{ route('pelatih.question.update', $q->id) }}">
                 @csrf @method('PUT')
 
-                {{-- PERTANYAAN --}}
                 <input type="text"
                     name="question"
                     value="{{ $q->question }}"
                     class="form-control mb-2"
                     required>
 
-                {{-- OPSI --}}
                 @foreach($q->options as $i => $opt)
                     <div class="d-flex mb-1">
                         <input type="text"
@@ -62,13 +60,10 @@
                 @endforeach
 
                 <div class="d-flex justify-content-between mt-2">
-
                     <button class="btn btn-sm btn-primary">
                         Update Soal
                     </button>
             </form>
-
-                    {{-- DELETE --}}
                     <form action="{{ route('question.delete', $q->id) }}" method="POST">
                         @csrf @method('DELETE')
                         <button class="btn btn-sm btn-danger">

@@ -2,11 +2,11 @@
 
 @section('content')
 <div class="container py-4">
-
+    <div>
+        <h2 class="fw-bold text-primary mb-0">Jadwal</h2>
+        <p class="text-muted">Silahkan lihat jadwal yang tersedia</p>
+    </div>
     <div class="card shadow border-0 rounded-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="mb-0 fw-bold">Jadwal Latihan</h5>
-        </div>
 
         <div class="card-body">
 

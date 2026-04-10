@@ -9,61 +9,74 @@ use App\Models\Option;
 
 class QuizController extends Controller
 {
-    // list quiz untuk atlet
-    public function index()
+    public function index(Request $request)
     {
         $userId = auth()->id();
+        $search = $request->input('search');
 
         $quizzes = Quiz::with(['attempts' => function ($query) use ($userId) {
             $query->where('user_id', $userId)
                 ->latest();
-        }])->latest()->get();
+        }])
+        ->when($search, function ($query, $search) {
+            return $query->where('title', 'like', '%' . $search . '%');
+        })
+        ->where('is_active', true)
+        ->latest()
+        ->get();
 
-        return view('atlet.quiz.index', compact('quizzes'));
+        return view('atlet.quiz.index', compact('quizzes', 'search'));
     }
-    public function pelatihIndex()
+    public function pelatihIndex(Request $request)
     {
-        $quizzes = Quiz::latest()->get();
+        $search = $request->input('search');
 
-        return view('pelatih.quiz.index', compact('quizzes'));
+        $quizzes = Quiz::when($search, function ($query, $search) {
+            return $query->where('title', 'like', '%' . $search . '%');
+        })
+        ->latest()
+        ->get();
+
+        return view('pelatih.quiz.index', compact('quizzes', 'search'));
     }
     public function store(Request $request)
-    {
-        $request->validate([
-            'title' => 'required',
-            'max_attempt' => 'required|integer|min:1',
-            'questions.*.question' => 'required'
+{
+    $request->validate([
+        'title' => 'required',
+        'max_attempt' => 'required|integer|min:1',
+        'minggu' => 'required|integer|min:1',
+        'questions.*.question' => 'required'
+    ]);
+
+    $quiz = Quiz::create([
+        'title' => $request->title,
+        'description' => $request->description,
+        'time_limit' => $request->time_limit,
+        'max_attempt' => $request->max_attempt,
+        'created_by' => auth()->id(),
+        'minggu' => $request->minggu,
+        'is_active' => true 
+    ]);
+
+    foreach ($request->questions as $qIndex => $qData) {
+
+        $question = Question::create([
+            'quiz_id' => $quiz->id,
+            'question' => $qData['question']
         ]);
 
-        $quiz = Quiz::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'time_limit' => $request->time_limit,
-            'max_attempt' => $request->max_attempt,
-            'created_by' => auth()->id()
-        ]);
+        foreach ($qData['options'] as $oIndex => $opt) {
 
-        // loop soal
-        foreach ($request->questions as $qIndex => $qData) {
-
-            $question = Question::create([
-                'quiz_id' => $quiz->id,
-                'question' => $qData['question']
+            Option::create([
+                'question_id' => $question->id,
+                'option_text' => $opt,
+                'is_correct' => ($qData['correct'] == $oIndex)
             ]);
-
-            // loop opsi
-            foreach ($qData['options'] as $oIndex => $opt) {
-
-                Option::create([
-                    'question_id' => $question->id,
-                    'option_text' => $opt,
-                    'is_correct' => ($qData['correct'] == $oIndex)
-                ]);
-            }
         }
-
-        return back()->with('success', 'Quiz berhasil dibuat!');
     }
+
+    return back()->with('success', 'Quiz berhasil dibuat!');
+}
     public function edit($id)
     {
         $quiz = Quiz::with('questions.options')->findOrFail($id);
@@ -78,7 +91,8 @@ class QuizController extends Controller
             'title' => $request->title,
             'description' => $request->description,
             'time_limit' => $request->time_limit,
-            'max_attempt' => $request->max_attempt
+            'max_attempt' => $request->max_attempt,
+            'minggu' => $request->minggu //
         ]);
 
         return back()->with('success', 'Quiz berhasil diupdate');
@@ -121,5 +135,20 @@ class QuizController extends Controller
         }
 
         return back()->with('success', 'Soal berhasil diupdate');
+    }
+    public function toggleStatus($id)
+    {
+        $quiz = Quiz::findOrFail($id);
+
+        // optional: pastikan hanya pembuat yang bisa ubah
+        if ($quiz->created_by != auth()->id()) {
+            abort(403);
+        }
+
+        $quiz->update([
+            'is_active' => !$quiz->is_active
+        ]);
+
+        return back()->with('success', 'Status quiz berhasil diubah!');
     }
 }

@@ -17,21 +17,32 @@
         </button>
     </div>
 
-    {{-- ALERT --}}
     @if(session('success'))
         <div class="alert alert-success shadow-sm border-0">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- LIST QUIZ --}}
+    {{-- SEARCH --}}
+    <form method="GET" action="" class="mb-3">
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="search" 
+                class="form-control" 
+                placeholder="Cari judul quiz..."
+                value="{{ $search ?? '' }}"
+            >
+            <button class="btn btn-primary" type="submit">🔍</button>
+        </div>
+    </form>
+
     @forelse($quizzes as $quiz)
         <div class="card shadow-sm border-0 rounded-4 mb-3">
             <div class="card-body">
 
                 <div class="d-flex justify-content-between align-items-center">
 
-                    {{-- INFO QUIZ --}}
                     <div>
                         <h5 class="fw-bold mb-1">{{ $quiz->title }}</h5>
 
@@ -42,13 +53,26 @@
                         <p class="text-muted mb-0">
                             {{ $quiz->description }}
                         </p>
+
+            
+                        <small class="text-primary">Minggu ke-{{ $quiz->minggu }}</small>
                     </div>
 
-                    {{-- AKSI --}}
                     <div class="d-flex gap-2">
 
+                        <form action="{{ route('pelatih.quiz.toggle', $quiz->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+
+                            @if($quiz->is_active)
+                                <button class="btn btn-sm btn-warning">Sembunyikan</button>
+                            @else
+                                <button class="btn btn-sm btn-success">Tampilkan</button>
+                            @endif
+                        </form>
+
                         <a href="{{ route('quiz.leaderboard', $quiz->id) }}" class="btn btn-info btn-sm">
-                            <i class="bi bi-trophy"></i> Leaderboard
+                            Leaderboard
                         </a>
 
                         <a href="{{ route('pelatih.quiz.edit', $quiz->id) }}" class="btn btn-warning btn-sm">
@@ -75,7 +99,6 @@
 
 </div>
 
-{{-- ================= MODAL BUAT QUIZ ================= --}}
 <div class="modal fade" id="modalQuiz">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow rounded-4">
@@ -90,14 +113,20 @@
 
                 <div class="modal-body">
 
-                    {{-- BASIC INFO --}}
                     <input type="text" name="title" class="form-control mb-2" placeholder="Judul Quiz" required>
 
                     <textarea name="description" class="form-control mb-2" placeholder="Deskripsi"></textarea>
 
                     <input type="number" name="time_limit" class="form-control mb-2" placeholder="Waktu (menit, opsional)">
 
-                    <input type="number" name="max_attempt" class="form-control mb-3" placeholder="Max Attempt" required>
+                    <input type="number" name="max_attempt" class="form-control mb-2" placeholder="Max Attempt" required>
+
+                    <select name="minggu" class="form-control mb-3" required>
+                        <option value="">Pilih Minggu</option>
+                        @for($i = 1; $i <= 16; $i++)
+                            <option value="{{ $i }}">Minggu {{ $i }}</option>
+                        @endfor
+                    </select>
 
                     <hr>
 
@@ -105,16 +134,12 @@
 
                     <div id="questions"></div>
 
-                    <button type="button"
-                            class="btn btn-secondary mt-2"
-                            onclick="addQuestion()">
+                    <button type="button" class="btn btn-secondary mt-2" onclick="addQuestion()">
                         + Tambah Soal
                     </button>
-
-                </div>
-
-                <div class="modal-footer border-0">
-                    <button class="btn btn-primary fw-bold">Simpan</button>
+                     <button type="button"class="btn btn-primary mt-2">
+                        Simpan
+                    </button>
                 </div>
 
             </form>
@@ -123,28 +148,17 @@
     </div>
 </div>
 
-{{-- ================= SCRIPT ================= --}}
+{{-- SCRIPT --}}
 <script>
 let qIndex = 0;
 
-// ================= TAMBAH SOAL =================
 function addQuestion() {
-
     let html = `
         <div class="border rounded-3 p-3 mb-3">
-
-            <input type="text"
-                   name="questions[${qIndex}][question]"
-                   class="form-control mb-2"
-                   placeholder="Pertanyaan"
-                   required>
+            <input type="text" name="questions[${qIndex}][question]" class="form-control mb-2" placeholder="Pertanyaan" required>
 
             ${[0,1,2,3].map(i => `
-                <input type="text"
-                       name="questions[${qIndex}][options][${i}]"
-                       class="form-control mb-1"
-                       placeholder="Opsi ${i+1}"
-                       required>
+                <input type="text" name="questions[${qIndex}][options][${i}]" class="form-control mb-1" placeholder="Opsi ${i+1}" required>
             `).join('')}
 
             <select name="questions[${qIndex}][correct]" class="form-control">
@@ -153,25 +167,12 @@ function addQuestion() {
                 <option value="2">Opsi 3 benar</option>
                 <option value="3">Opsi 4 benar</option>
             </select>
-
         </div>
     `;
 
     document.getElementById('questions').insertAdjacentHTML('beforeend', html);
     qIndex++;
 }
-
-// ================= DELETE CONFIRM =================
-document.querySelectorAll('.btn-delete').forEach(btn => {
-    btn.addEventListener('click', function() {
-
-        let form = this.closest('form');
-
-        if (confirm('Yakin ingin menghapus quiz ini?')) {
-            form.submit();
-        }
-    });
-});
 </script>
 
 @endsection

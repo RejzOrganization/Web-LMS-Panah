@@ -21,12 +21,12 @@ class AttemptController extends Controller
             ->latest()
             ->first();
 
-        // ❌ kalau sudah mencapai max
+        //kalau sudah mencapai max
         if ($lastAttempt && $lastAttempt->attempt_number >= $quiz->max_attempt) {
             return back()->with('error', 'Kesempatan habis');
         }
 
-        // ✅ buat attempt baru
+        // buat attempt baru
         $attempt = QuizAttempt::create([
             'quiz_id' => $quizId,
             'user_id' => $userId,
@@ -48,12 +48,12 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        // ✅ LOCK kalau sudah selesai
+        // LOCK kalau sudah selesai
         if ($attempt->finished_at) {
             return redirect()->route('quiz.result', $attemptId);
         }
 
-        // ✅ CEK WAKTU HABIS
+        // CEK WAKTU HABIS
         if ($this->isTimeUp($attempt)) {
             return redirect()->route('quiz.submit', $attemptId);
         }
@@ -83,7 +83,6 @@ class AttemptController extends Controller
 
         $attempt = QuizAttempt::findOrFail($attemptId);
 
-        // ✅ CEK WAKTU HABIS (ANTI CHEAT)
         if ($this->isTimeUp($attempt)) {
             return redirect()->route('quiz.submit', $attemptId);
         }
@@ -113,7 +112,6 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        // ✅ HANDLE kalau waktu habis
         if ($this->isTimeUp($attempt)) {
             $attempt->update([
                 'finished_at' => now()
@@ -145,7 +143,6 @@ class AttemptController extends Controller
         return view('atlet.quiz.result', compact('attempt', 'score'));
     }
 
-    // ================= HELPER =================
     private function isTimeUp($attempt)
     {
         if (!$attempt->quiz->time_limit || !$attempt->started_at) {

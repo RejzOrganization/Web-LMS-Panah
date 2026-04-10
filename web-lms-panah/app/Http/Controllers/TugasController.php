@@ -10,10 +10,21 @@ use Illuminate\Support\Facades\Auth;
 class TugasController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $tugas = Tugas::where('user_id', Auth::id())->latest()->get();
-        return view('pelatih.tugas', compact('tugas'));
+        $search = $request->input('search');
+
+        $tugas = Tugas::where('user_id', Auth::id())
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('judul', 'like', '%' . $search . '%')
+                    ->orWhere('deskripsi', 'like', '%' . $search . '%');
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('pelatih.tugas', compact('tugas', 'search'));
     }
 
 
@@ -22,11 +33,11 @@ class TugasController extends Controller
         $request->validate([
             'judul' => 'required',
             'deskripsi' => 'required',
-            'deadline' => 'required|date'
+            'deadline' => 'required|date',
+            'minggu' => 'required|integer|min:1'
         ]);
 
         $fileName = null;
-
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -39,18 +50,29 @@ class TugasController extends Controller
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'deadline' => $request->deadline,
-            'file' => $fileName
+            'file' => $fileName,
+            'minggu' => $request->minggu 
         ]);
 
         return back()->with('success', 'Tugas berhasil dibuat!');
     }
-    public function atlet()
+    public function atlet(Request $request)
     {
-        $tugas = Tugas::with(['pengumpulan' => function($q) {
-            $q->where('user_id', Auth::id());
-        }])->latest()->get();
+        $search = $request->input('search');
 
-        return view('atlet.tugas', compact('tugas'));
+        $tugas = Tugas::with(['pengumpulan' => function($q) {
+                $q->where('user_id', Auth::id());
+            }])
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('judul', 'like', '%' . $search . '%')
+                    ->orWhere('deskripsi', 'like', '%' . $search . '%');
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('atlet.tugas', compact('tugas', 'search'));
     }
 
     public function kumpul(Request $request)
@@ -132,7 +154,7 @@ class TugasController extends Controller
 
         return view('pelatih.edit_tugas', compact('tugas'));
     }
-    public function update(Request $request, $id)
+   public function update(Request $request, $id)
     {
         $tugas = Tugas::findOrFail($id);
 
@@ -143,11 +165,11 @@ class TugasController extends Controller
         $request->validate([
             'judul' => 'required',
             'deskripsi' => 'required',
-            'deadline' => 'required|date'
+            'deadline' => 'required|date',
+            'minggu' => 'required|integer|min:1'
         ]);
 
         $fileName = $tugas->file;
-
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -159,7 +181,8 @@ class TugasController extends Controller
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'deadline' => $request->deadline,
-            'file' => $fileName
+            'file' => $fileName,
+            'minggu' => $request->minggu
         ]);
 
         return redirect()->route('tugas.pelatih')->with('success', 'Tugas berhasil diupdate!');

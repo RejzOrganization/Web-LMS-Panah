@@ -16,7 +16,20 @@
             {{ session('error') }}
         </div>
     @endif
-
+    <form method="GET" action="" class="mb-3">
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="search" 
+                class="form-control" 
+                placeholder="Cari judul quiz..."
+                value="{{ $search ?? '' }}"
+            >
+            <button class="btn btn-primary" type="submit">
+                🔍
+            </button>
+        </div>
+    </form>
     <div class="row">
         @foreach($quizzes as $quiz)
         <div class="col-md-12 mb-4">

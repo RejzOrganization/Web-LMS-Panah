@@ -93,6 +93,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/question/{id}', [QuizController::class, 'updateQuestion'])->name('pelatih.question.update');
         Route::delete('/pelatih/quiz/{id}', [QuizController::class, 'destroy'])->name('pelatih.quiz.delete');
         Route::delete('/question/{id}', [QuizController::class, 'deleteQuestion'])->name('question.delete');
+        Route::patch('/pelatih/quiz/{id}/toggle', [QuizController::class, 'toggleStatus'])->name('pelatih.quiz.toggle');
     });
 
 
