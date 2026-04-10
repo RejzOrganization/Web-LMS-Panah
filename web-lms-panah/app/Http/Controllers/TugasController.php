@@ -9,18 +9,14 @@ use Illuminate\Support\Facades\Auth;
 
 class TugasController extends Controller
 {
-    // =========================
-    // 👨‍🏫 PELATIH - LIHAT TUGAS
-    // =========================
+
     public function index()
     {
         $tugas = Tugas::where('user_id', Auth::id())->latest()->get();
         return view('pelatih.tugas', compact('tugas'));
     }
 
-    // =========================
-    // 👨‍🏫 BUAT TUGAS
-    // =========================
+
     public function store(Request $request)
     {
         $request->validate([
@@ -31,7 +27,7 @@ class TugasController extends Controller
 
         $fileName = null;
 
-        // upload file (opsional)
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = time() . '_' . $file->getClientOriginalName();
@@ -48,10 +44,6 @@ class TugasController extends Controller
 
         return back()->with('success', 'Tugas berhasil dibuat!');
     }
-
-    // =========================
-    // 🧍 ATLET - LIHAT TUGAS
-    // =========================
     public function atlet()
     {
         $tugas = Tugas::with(['pengumpulan' => function($q) {
@@ -61,12 +53,9 @@ class TugasController extends Controller
         return view('atlet.tugas', compact('tugas'));
     }
 
-    // =========================
-    // 🧍 ATLET - KUMPULKAN
-    // =========================
     public function kumpul(Request $request)
     {
-        // 🔥 VALIDASI DASAR
+  
         $request->validate([
             'tugas_id' => 'required|exists:tugas,id',
             'jawaban_text' => 'nullable|string',
@@ -74,12 +63,9 @@ class TugasController extends Controller
             'link' => 'nullable|url'
         ]);
 
-        // 🔥 VALIDASI KHUSUS: MINIMAL 1 HARUS DIISI
         if (!$request->jawaban_text && !$request->file && !$request->link) {
             return back()->with('error', 'Minimal isi salah satu: jawaban, file, atau link!');
         }
-
-        // 🔥 CEK SUDAH PERNAH KUMPUL
         $cek = PengumpulanTugas::where('tugas_id', $request->tugas_id)
                 ->where('user_id', Auth::id())
                 ->first();
@@ -108,9 +94,7 @@ class TugasController extends Controller
         return redirect()->route('tugas.atlet')->with('success', 'Berhasil dikumpulkan!');
     }
 
-    // =========================
-    // 👨‍🏫 NILAI + KOMENTAR
-    // =========================
+   
     public function nilai(Request $request, $id)
     {
         $data = PengumpulanTugas::findOrFail($id);
@@ -131,7 +115,6 @@ class TugasController extends Controller
     {
         $tugas = Tugas::with('pengumpulan')->findOrFail($id);
 
-        // cek apakah atlet sudah pernah mengumpulkan
         $jawaban = PengumpulanTugas::where('tugas_id', $id)
                 ->where('user_id', Auth::id())
                 ->first();
@@ -142,7 +125,7 @@ class TugasController extends Controller
     {
         $tugas = Tugas::findOrFail($id);
 
-        // pastikan hanya pemilik yang bisa edit
+
         if ($tugas->user_id != Auth::id()) {
             abort(403);
         }
@@ -165,7 +148,7 @@ class TugasController extends Controller
 
         $fileName = $tugas->file;
 
-        // jika upload file baru
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = time().'_'.$file->getClientOriginalName();
