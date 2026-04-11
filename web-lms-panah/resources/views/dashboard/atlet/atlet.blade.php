@@ -8,14 +8,37 @@
         <div class="col-lg-8">
             <h4 class="fw-bold mb-4">Timeline Pembelajaran</h4>
             
-            @forelse($materis as $minggu => $kumpulanMateri)
+            @php
+                $allMinggu = collect()
+                    ->merge($materis->keys())
+                    ->merge($quiz->keys())
+                    ->merge($tugas->keys())
+                    ->filter()
+                    ->unique()
+                    ->sort()
+                    ->values();
+            @endphp
+            
+            @forelse($allMinggu as $minggu)
+
+                @php
+                    $kumpulanMateri = $materis[$minggu] ?? collect();
+                    $quizMinggu = $quiz[$minggu] ?? collect();
+                    $tugasMinggu = $tugas[$minggu] ?? collect();
+                @endphp
+
+                {{-- OPTIONAL: skip kalau kosong semua --}}
+                @if($kumpulanMateri->isEmpty() && $quizMinggu->isEmpty() && $tugasMinggu->isEmpty())
+                    @continue
+                @endif
+
                 <div class="timeline-section mb-5" id="minggu-{{ $minggu }}">
                     
                     <h5 class="text-primary fw-bold mb-3 border-bottom pb-2">
                         <i class="bi bi-calendar3 me-2"></i> Minggu {{ $minggu }}
                     </h5>
 
-                    {{-- MATERI --}}
+                    {{-- ================= MATERI ================= --}}
                     @foreach($kumpulanMateri as $m)
                     <div id="materi-{{ $m->id }}" class="card mb-3 border-0 shadow-sm hover-shadow transition">
                         <div class="card-body d-flex align-items-center">
@@ -42,10 +65,8 @@
                         </div>
                     </div>
                     @endforeach
-                    @php
-                        $quizMinggu = $quiz[$minggu] ?? collect();
-                    @endphp
 
+                    {{-- ================= QUIZ ================= --}}
                     @foreach($quizMinggu as $q)
                     <div id="quiz-{{ $q->id }}" class="card mb-3 border-0 shadow-sm hover-shadow transition border-start border-4 border-success">
                         <div class="card-body d-flex align-items-center">
@@ -68,10 +89,8 @@
                         </div>
                     </div>
                     @endforeach
-                    @php
-                        $tugasMinggu = $tugas[$minggu] ?? collect();
-                    @endphp
 
+                    {{-- ================= TUGAS ================= --}}
                     @foreach($tugasMinggu as $t)
                     <div id="tugas-{{ $t->id }}" class="card mb-3 border-0 shadow-sm hover-shadow transition border-start border-4 border-warning">
                         
@@ -99,6 +118,7 @@
                     @endforeach
 
                 </div>
+
             @empty
                 <div class="alert alert-light text-center py-5 shadow-sm">
                     <p class="text-muted">Belum ada aktivitas pembelajaran.</p>
@@ -106,7 +126,7 @@
             @endforelse
         </div>
 
-        <!-- KOLOM KANAN: Sidebar -->
+        <!-- KOLOM KANAN: SIDEBAR -->
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm position-fixed" style="top: 100px; width: 400px;">
                 <div class="card-body">
@@ -115,7 +135,7 @@
 
                     <div class="accordion accordion-flush" id="sidebarMinggu">
 
-                        @foreach($materis as $minggu => $kumpulanMateri)
+                        @foreach($allMinggu as $minggu)
                         <div class="accordion-item mb-2 border rounded overflow-hidden">
                             
                             <h2 class="accordion-header">
@@ -142,7 +162,7 @@
                                         </li>
 
                                         {{-- Materi --}}
-                                        @foreach($kumpulanMateri as $m)
+                                        @foreach(($materis[$minggu] ?? []) as $m)
                                         <li class="list-group-item border-0 ps-4">
                                             <a href="#materi-{{ $m->id }}" class="nav-link-custom">
                                                 {{ $m->judul }}
@@ -198,7 +218,6 @@ html {
     box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; 
 }
 
-/* Highlight aktif */
 .nav-link-custom {
     text-decoration: none;
     color: inherit;
@@ -210,12 +229,12 @@ html {
     font-weight: bold;
     color: #0d6efd;
 }
+
 #sidebarMinggu {
     max-height: 80vh;
     overflow-y: auto;
 }
 
-/* biar gak ketutup navbar */
 [id] {
     scroll-margin-top: 80px;
 }

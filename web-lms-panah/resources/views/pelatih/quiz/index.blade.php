@@ -137,11 +137,12 @@
                     <button type="button" class="btn btn-secondary mt-2" onclick="addQuestion()">
                         + Tambah Soal
                     </button>
-                     <button type="button"class="btn btn-primary mt-2">
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-primary fw-bold">
                         Simpan
                     </button>
                 </div>
-
             </form>
 
         </div>
