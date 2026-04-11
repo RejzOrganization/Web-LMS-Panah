@@ -42,11 +42,21 @@ class DashboardController extends Controller
                             ->pluck('tugas_id')
                             ->toArray();
 
+            $allMinggu = collect()
+                ->merge($materis->keys())
+                ->merge($quiz->keys())
+                ->merge($tugas->keys())
+                ->filter()
+                ->unique()
+                ->sort()
+                ->values();
+
             return view('dashboard.atlet.atlet', compact(
                 'materis',
                 'quiz',
                 'tugas',
-                'pengumpulan'
+                'pengumpulan',
+                'allMinggu'
             ));
         }
 
