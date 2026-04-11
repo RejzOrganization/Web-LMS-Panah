@@ -27,6 +27,7 @@ class DashboardController extends Controller
 
             // Quiz per munggu untuk timeline
             $quiz = Quiz::where('is_active', true)
+                        ->whereNotNull('minggu')
                         ->get()
                         ->groupBy(function ($item) {
                             return $item->minggu;
