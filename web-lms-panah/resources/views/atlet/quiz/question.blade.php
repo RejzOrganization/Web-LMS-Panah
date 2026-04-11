@@ -1,196 +1,142 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
-
-    <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body">
-
-            {{-- HEADER + TIMER --}}
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold">
-                    Soal {{ $index + 1 }} / {{ count($questionIds) }}
-                </h5>
-
-                @if($attempt->quiz->time_limit)
-                <div class="badge bg-danger fs-6" id="timer">
-                    Loading...
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white">
+                {{-- Header & Progress --}}
+                <div class="p-4 border-bottom bg-faint">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-dark rounded-pill px-3 py-2 fw-bold" style="font-size: 0.75rem;">
+                            SOAL {{ $index + 1 }} DARI {{ count($questionIds) }}
+                        </span>
+                        
+                        @if($attempt->quiz->time_limit)
+                        <div class="d-flex align-items-center text-danger fw-black fs-5" id="timerContainer">
+                            <i class="bi bi-stopwatch-fill me-2 pulse"></i>
+                            <span id="timer">--:--</span>
+                        </div>
+                        @endif
+                    </div>
+                    <div class="progress rounded-pill shadow-inner" style="height: 10px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                             style="width: {{ (($index+1)/count($questionIds))*100 }}%"></div>
+                    </div>
                 </div>
-                @endif
+
+                <div class="card-body p-4 p-md-5">
+                    {{-- Pertanyaan --}}
+                    <h3 class="fw-bold text-dark mb-5 lh-base text-center">{{ $question->question }}</h3>
+
+                    <form method="POST" action="{{ route('quiz.answer', [$attempt->id, $index]) }}" id="quizForm">
+                        @csrf
+                        <input type="hidden" name="auto_submit" value="1">
+                        
+                        <div class="row g-3">
+                            @foreach($question->options as $key => $option)
+                            <div class="col-12">
+                                <label class="option-container w-100 p-4 border rounded-4 d-flex align-items-center transition-all shadow-sm" style="cursor:pointer;">
+                                    <input type="radio" name="option_id" value="{{ $option->id }}" class="form-check-input me-3"
+                                        {{ optional($attempt->answers->where('question_id', $question->id)->first())->selected_option_id == $option->id ? 'checked' : '' }}>
+                                    <span class="option-label me-3 fw-bold text-muted">{{ chr(65 + $key) }}.</span>
+                                    <span class="fw-medium text-dark">{{ $option->option_text }}</span>
+                                </label>
+                            </div>
+                            @endforeach
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            @if($index > 0)
+                                <a href="{{ route('quiz.question', [$attempt->id, $index - 1]) }}" class="btn btn-light rounded-pill px-4 fw-bold border shadow-sm">
+                                    <i class="bi bi-arrow-left me-2"></i> Sebelumnya
+                                </a>
+                            @else
+                                <div></div>
+                            @endif
+
+                            @if($index < count($questionIds) - 1)
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold shadow-sm" id="nextBtn">
+                                    Lanjut <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            @else
+                                <button type="submit" formaction="{{ route('quiz.submit', $attempt->id) }}" class="btn btn-success rounded-pill px-5 py-2 fw-bold shadow-sm" id="nextBtn">
+                                    Selesaikan Kuis <i class="bi bi-check-all ms-1"></i>
+                                </button>
+                            @endif
+                        </div>
+                    </form>
+                </div>
             </div>
 
-            {{-- PROGRESS BAR --}}
-            <div class="progress mb-4" style="height: 8px;">
-                <div class="progress-bar"
-                    style="width: {{ (($index+1)/count($questionIds))*100 }}%">
-                </div>
-            </div>
-
-            {{-- PERTANYAAN --}}
-            <h5 class="fw-bold mb-4">{{ $question->question }}</h5>
-
-            {{-- FORM --}}
-            <form method="POST" action="{{ route('quiz.answer', [$attempt->id, $index]) }}" id="quizForm">
-                @csrf
-
-                {{-- hidden flag auto submit --}}
-                <input type="hidden" name="auto_submit" value="1">
-
-                {{-- OPTIONS --}}
-                @foreach($question->options as $option)
-                <div class="mb-3">
-                    <label class="w-100 p-3 border rounded-3 option-box" style="cursor:pointer;">
-                        <input type="radio"
-                               name="option_id"
-                               value="{{ $option->id }}"
-                               class="me-2"
-                               {{ optional($attempt->answers->where('question_id', $question->id)->first())->selected_option_id == $option->id ? 'checked' : '' }}>
-                        {{ $option->option_text }}
-                    </label>
-                </div>
-                @endforeach
-
-                <div class="d-flex justify-content-between mt-4">
-
-                    {{-- PREV --}}
-                    @if($index > 0)
-                        <a href="{{ route('quiz.question', [$attempt->id, $index - 1]) }}"
-                           class="btn btn-outline-secondary">
-                            ← Sebelumnya
+            {{-- Question Navigator --}}
+            <div class="mt-4 text-center">
+                <p class="small text-muted fw-bold text-uppercase mb-3 tracking-wider">Navigasi Soal</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    @foreach($questionIds as $i => $qId)
+                        @php $answered = $attempt->answers->where('question_id', $qId)->count(); @endphp
+                        <a href="{{ route('quiz.question', [$attempt->id, $i]) }}" 
+                           class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center shadow-sm 
+                           {{ $index == $i ? 'btn-primary' : ($answered ? 'btn-success' : 'btn-white border') }}" 
+                           style="width: 35px; height: 35px; font-weight: 800; font-size: 0.75rem;">
+                            {{ $i + 1 }}
                         </a>
-                    @else
-                        <div></div>
-                    @endif
-
-                    {{-- NEXT / SUBMIT --}}
-                    @if($index < count($questionIds) - 1)
-                        <button type="submit"
-                                class="btn btn-primary"
-                                id="nextBtn">
-                            Selanjutnya →
-                        </button>
-                    @else
-                        <button type="submit"
-                                formaction="{{ route('quiz.submit', $attempt->id) }}"
-                                class="btn btn-success"
-                                id="nextBtn">
-                            Selesai
-                        </button>
-                    @endif
-
+                    @endforeach
                 </div>
-            </form>
-
-            {{-- NAVIGATOR --}}
-            <hr>
-
-            <div class="d-flex flex-wrap">
-                @foreach($questionIds as $i => $qId)
-                    @php
-                        $answered = $attempt->answers->where('question_id', $qId)->count();
-                    @endphp
-
-                    <a href="{{ route('quiz.question', [$attempt->id, $i]) }}"
-                       class="btn btn-sm me-2 mb-2 
-                       {{ $answered ? 'btn-success' : 'btn-outline-secondary' }}">
-                        {{ $i + 1 }}
-                    </a>
-                @endforeach
             </div>
-
         </div>
     </div>
-
 </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-
-    //  TIMER FIX 
+    // TIMER LOGIC
     @if($attempt->quiz->time_limit && $attempt->started_at)
-
         let startedAt = new Date("{{ $attempt->started_at }}").getTime();
-        let now = new Date().getTime();
+        let limitMinutes = {{ $attempt->quiz->time_limit }};
+        let duration = (limitMinutes * 60) - Math.floor((new Date().getTime() - startedAt) / 1000);
 
-        let duration = {{ $attempt->quiz->time_limit * 60 }} - Math.floor((now - startedAt) / 1000);
-
-        if (duration < 0) duration = 0;
-
-        let timer = setInterval(function() {
-            let minutes = Math.floor(duration / 60);
-            let seconds = duration % 60;
-
-            document.getElementById('timer').innerText =
-                minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
-
+        let timerInterval = setInterval(function() {
             if (duration <= 0) {
-                clearInterval(timer);
-                alert("Waktu habis!");
-
-                document.getElementById('quizForm').submit();
+                clearInterval(timerInterval);
+                Swal.fire({ title: 'Waktu Habis!', text: 'Kuis Anda akan otomatis dikumpulkan.', icon: 'warning', showConfirmButton: false, timer: 2000 })
+                .then(() => { document.getElementById('quizForm').submit(); });
+            } else {
+                let m = Math.floor(duration / 60);
+                let s = duration % 60;
+                document.getElementById('timer').innerText = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+                if(duration < 60) document.getElementById('timerContainer').classList.add('text-blink');
+                duration--;
             }
-
-            duration--;
         }, 1000);
-
     @endif
 
-
-    // VALIDASI WAJIB PILIH 
-    document.getElementById('quizForm').addEventListener('submit', function(e) {
-
-        let autoSubmit = document.querySelector('input[name="auto_submit"]').value;
-
-        if (!autoSubmit) {
-            let checked = document.querySelector('input[name="option_id"]:checked');
-
-            if (!checked) {
-                e.preventDefault();
-                alert("Silakan pilih jawaban dulu!");
-            }
-        }
-    });
-
-
-    //  AUTO SAVE 
+    // AUTO SAVE VIA AJAX
     document.querySelectorAll('input[name="option_id"]').forEach(radio => {
         radio.addEventListener('change', function() {
-
             fetch("{{ route('quiz.answer', [$attempt->id, $index]) }}", {
                 method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    option_id: this.value
-                })
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                body: JSON.stringify({ option_id: this.value })
             });
-
-            checkAnswer();
+            document.getElementById('nextBtn').disabled = false;
         });
     });
 
-
-    //  DISABLE NEXT 
     const nextBtn = document.getElementById('nextBtn');
-
-    function checkAnswer() {
-        let checked = document.querySelector('input[name="option_id"]:checked');
-        nextBtn.disabled = !checked;
-    }
-
-    checkAnswer();
-
+    nextBtn.disabled = !document.querySelector('input[name="option_id"]:checked');
 });
 </script>
 
-{{-- OPTIONAL STYLE --}}
 <style>
-.option-box:hover {
-    background-color: #f8f9fa;
-}
+    .bg-faint { background-color: #fafbfc; }
+    .option-container { border: 2px solid #f1f3f5 !important; background: #fff; }
+    .option-container:has(input:checked) { border-color: #0d6efd !important; background: #f0f7ff !important; }
+    .option-container:hover { border-color: #dee2e6 !important; background: #f8f9fa; }
+    .pulse { animation: pulse-red 2s infinite; }
+    @keyframes pulse-red { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .text-blink { animation: blink 1s infinite; }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    .btn-white { background: #fff; }
 </style>
-
 @endsection

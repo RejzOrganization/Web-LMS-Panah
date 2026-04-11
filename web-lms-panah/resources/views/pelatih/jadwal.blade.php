@@ -2,191 +2,261 @@
 
 @section('content')
 <div class="container py-4">
-        <div>
-            <h2 class="fw-bold text-primary mb-0">Manajemen Jadwal</h2>
-            <p class="text-muted">Kelola jadwal untuk atlet</p>
+    {{-- Header Page --}}
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1"><i class="bi bi-calendar-week me-2"></i>Manajemen Jadwal</h2>
+        <p class="text-muted">Atur dan kelola waktu latihan memanah untuk para atlet Anda.</p>
+    </div>
+
+    {{-- Card Form Tambah Jadwal --}}
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Tambah Jadwal Latihan Baru</h6>
         </div>
-    <div class="card shadow border-0 rounded-4">
-        <div class="card-body">
-            <form action="{{ route('jadwal.store') }}" method="POST" class="mb-4">
+        <div class="card-body pt-0">
+            <form action="{{ route('jadwal.store') }}" method="POST" id="formJadwal">
                 @csrf
-                <div class="row g-2">
-
+                <div class="row g-3 align-items-end">
                     <div class="col-md-2">
-                        <input type="number" name="pertemuan_ke" class="form-control rounded-3" placeholder="Pertemuan" required>
+                        <label class="small fw-bold text-secondary mb-1">Pertemuan Ke-</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-hash"></i></span>
+                            <input type="number" name="pertemuan_ke" class="form-control rounded-end-3 border-light bg-light" placeholder="1" required>
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <select name="hari" class="form-select rounded-3">
-                            <option>Senin</option>
-                            <option>Selasa</option>
-                            <option>Rabu</option>
-                            <option>Kamis</option>
-                            <option>Jumat</option>
-                            <option>Sabtu</option>
-                            <option>Minggu</option>
-                        </select>
+                        <label class="small fw-bold text-secondary mb-1">Hari</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-calendar-day"></i></span>
+                            <select name="hari" class="form-select rounded-end-3 border-light bg-light">
+                                @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
+                                    <option value="{{ $hari }}">{{ $hari }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <input type="date" name="tanggal" class="form-control rounded-3" required>
+                        <label class="small fw-bold text-secondary mb-1">Tanggal</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-calendar3"></i></span>
+                            <input type="date" name="tanggal" class="form-control rounded-end-3 border-light bg-light" required>
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <input type="time" name="waktu_awal" class="form-control rounded-3" required>
+                        <label class="small fw-bold text-secondary mb-1">Jam Mulai</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-clock"></i></span>
+                            <input type="time" name="waktu_awal" id="waktu_awal" class="form-control rounded-end-3 border-light bg-light" required>
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <input type="time" name="waktu_akhir" class="form-control rounded-3" required>
+                        <label class="small fw-bold text-secondary mb-1">Jam Selesai</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-clock-fill"></i></span>
+                            <input type="time" name="waktu_akhir" id="waktu_akhir" class="form-control rounded-end-3 border-light bg-light" required>
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <button class="btn btn-primary w-100 rounded-3 fw-bold">Tambah</button>
+                        <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold shadow-sm py-2">
+                            <i class="bi bi-plus-lg me-1"></i> Simpan
+                        </button>
                     </div>
-
                 </div>
             </form>
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Pertemuan</th>
-                            <th>Hari</th>
-                            <th>Tanggal</th>
-                            <th>Waktu</th>
-                            <th class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($jadwals as $j)
-                        <tr>
-                            <td><span class="badge bg-primary">{{ $j->pertemuan_ke }}</span></td>
-                            <td>{{ $j->hari }}</td>
-                            <td>{{ $j->tanggal }}</td>
-                            <td>
-                                <span class="badge bg-light text-dark border">
-                                    {{ $j->waktu_awal }} - {{ $j->waktu_akhir }}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                <button 
-                                    class="btn btn-warning btn-sm rounded-3"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editModal{{ $j->id }}">
-                                    Edit
-                                </button>
-
-                                {{-- DELETE --}}
-                                <form action="{{ route('jadwal.delete', $j->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger btn-sm rounded-3">Hapus</button>
-                                </form>
-
-                            </td>
-                        </tr>
-                        <div class="modal fade" id="editModal{{ $j->id }}" tabindex="-1">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content rounded-4 border-0 shadow">
-
-                                    <form action="{{ route('jadwal.update', $j->id) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-
-                                        <div class="modal-header bg-warning text-white rounded-top-4">
-                                            <h5 class="modal-title fw-bold">Edit Jadwal</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                        </div>
-
-                                        <div class="modal-body">
-
-                                            <div class="mb-2">
-                                                <label class="fw-semibold">Pertemuan</label>
-                                                <input type="number" name="pertemuan_ke" class="form-control rounded-3" value="{{ $j->pertemuan_ke }}">
-                                            </div>
-
-                                            <div class="mb-2">
-                                                <label class="fw-semibold">Hari</label>
-                                                <select name="hari" class="form-select rounded-3">
-                                                    <option {{ $j->hari == 'Senin' ? 'selected' : '' }}>Senin</option>
-                                                    <option {{ $j->hari == 'Selasa' ? 'selected' : '' }}>Selasa</option>
-                                                    <option {{ $j->hari == 'Rabu' ? 'selected' : '' }}>Rabu</option>
-                                                    <option {{ $j->hari == 'Kamis' ? 'selected' : '' }}>Kamis</option>
-                                                    <option {{ $j->hari == 'Jumat' ? 'selected' : '' }}>Jumat</option>
-                                                    <option {{ $j->hari == 'Sabtu' ? 'selected' : '' }}>Sabtu</option>
-                                                    <option {{ $j->hari == 'Minggu' ? 'selected' : '' }}>Minggu</option>
-                                                </select>
-                                            </div>
-
-                                            <div class="mb-2">
-                                                <label class="fw-semibold">Tanggal</label>
-                                                <input type="date" name="tanggal" class="form-control rounded-3" value="{{ $j->tanggal }}">
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col">
-                                                    <label class="fw-semibold">Mulai</label>
-                                                    <input type="time" name="waktu_awal" class="form-control rounded-3" value="{{ $j->waktu_awal }}">
-                                                </div>
-                                                <div class="col">
-                                                    <label class="fw-semibold">Selesai</label>
-                                                    <input type="time" name="waktu_akhir" class="form-control rounded-3" value="{{ $j->waktu_akhir }}">
-                                                </div>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Batal</button>
-                                            <button class="btn btn-warning rounded-3 fw-bold">Update</button>
-                                        </div>
-
-                                    </form>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
         </div>
     </div>
 
+    {{-- Card Daftar Jadwal --}}
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars me-2 text-primary"></i>Daftar Jadwal Tersimpan</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3">Pertemuan</th>
+                            <th>Hari & Tanggal</th>
+                            <th>Alokasi Waktu</th>
+                            <th class="text-center pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($jadwals as $j)
+                        <tr>
+                            <td class="ps-4">
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold">
+                                    #{{ $j->pertemuan_ke }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ $j->hari }}</div>
+                                <div class="text-muted small">{{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border fw-medium px-3 py-2">
+                                    <i class="bi bi-clock me-1 text-warning"></i> {{ $j->waktu_awal }} - {{ $j->waktu_akhir }}
+                                </span>
+                            </td>
+                            <td class="text-center pe-4">
+                                <div class="btn-group shadow-sm rounded-3 overflow-hidden border">
+                                    <button class="btn btn-white btn-sm px-3 border-end" data-bs-toggle="modal" data-bs-target="#editModal{{ $j->id }}">
+                                        <i class="bi bi-pencil-square text-warning"></i>
+                                    </button>
+                                    <form action="{{ route('jadwal.delete', $j->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" class="btn btn-white btn-sm px-3 btn-hapus">
+                                            <i class="bi bi-trash3 text-danger"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {{-- MODAL EDIT --}}
+                        <div class="modal fade" id="editModal{{ $j->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                                    <div class="modal-header bg-warning border-0 py-3">
+                                        <h5 class="modal-title fw-bold text-white"><i class="bi bi-pencil-square me-2"></i>Edit Jadwal</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form action="{{ route('jadwal.update', $j->id) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <div class="modal-body p-4">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">Sesi Pertemuan</label>
+                                                <input type="number" name="pertemuan_ke" class="form-control rounded-3" value="{{ $j->pertemuan_ke }}" required>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">Hari</label>
+                                                    <select name="hari" class="form-select rounded-3">
+                                                        @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
+                                                            <option value="{{ $hari }}" {{ $j->hari == $hari ? 'selected' : '' }}>{{ $hari }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">Tanggal</label>
+                                                    <input type="date" name="tanggal" class="form-control rounded-3" value="{{ $j->tanggal }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="row g-3 mt-1">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">Mulai</label>
+                                                    <input type="time" name="waktu_awal" class="form-control rounded-3" value="{{ $j->waktu_awal }}" required>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">Selesai</label>
+                                                    <input type="time" name="waktu_akhir" class="form-control rounded-3" value="{{ $j->waktu_akhir }}" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer bg-light border-0 p-3">
+                                            <button type="button" class="btn btn-secondary px-4 rounded-pill border-0" data-bs-dismiss="modal">Batal</button>
+                                            <button type="submit" class="btn btn-warning px-4 rounded-pill fw-bold shadow-sm text-white border-0">Update Jadwal</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        @empty
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <i class="bi bi-calendar-x display-4 text-muted opacity-25"></i>
+                                <h6 class="text-muted fw-bold mt-2">Belum ada jadwal yang tersedia</h6>
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
-@if(session('success'))
-<script>
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil!',
-        text: '{{ session('success') }}',
-        confirmButtonColor: '#3085d6'
-    });
-</script>
-@endif
 
-@if(session('error'))
+{{-- SweetAlert2 Scripts --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: '{{ session('error') }}',
-        confirmButtonColor: '#d33'
-    });
-</script>
-@endif
+    // Validasi Waktu Real-time
+    document.getElementById('formJadwal').addEventListener('submit', function(e) {
+        const mulai = document.getElementById('waktu_awal').value;
+        const selesai = document.getElementById('waktu_akhir').value;
 
-@if ($errors->any())
-<script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Validasi Gagal',
-        html: `{!! implode('<br>', $errors->all()) !!}`,
-        confirmButtonColor: '#d33'
+        if (selesai <= mulai) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Waktu Tidak Valid',
+                text: 'Waktu selesai harus lebih lambat dari waktu mulai!',
+                confirmButtonColor: '#0d6efd'
+            });
+        }
+    });
+
+    @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            confirmButtonColor: '#0d6efd',
+            timer: 2500
+        });
+    @endif
+
+    @if(session('error') || $errors->any())
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal!',
+            html: '{!! session('error') ?? "Periksa kembali data yang Anda masukkan." !!}',
+            confirmButtonColor: '#dc3545'
+        });
+    @endif
+
+    document.querySelectorAll('.btn-hapus').forEach(button => {
+        button.addEventListener('click', function() {
+            const form = this.closest('form');
+            Swal.fire({
+                title: 'Hapus Jadwal?',
+                text: "Data ini akan dihapus secara permanen!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
     });
 </script>
-@endif
+
+<style>
+    .bg-primary-subtle { background-color: #eef4ff !important; }
+    .shadow-soft { box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03); }
+    .input-group-text { border-right: none; }
+    .form-control, .form-select { border-left: none; }
+    .form-control:focus, .form-select:focus {
+        background-color: #fff;
+        border-color: #dee2e6;
+        box-shadow: none;
+        outline: none;
+    }
+    .table thead th { border-top: none; }
+    .btn-white { background: #fff; border: none; }
+    .btn-white:hover { background: #f8f9fa; }
+</style>
 @endsection
