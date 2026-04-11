@@ -21,12 +21,11 @@ class AttemptController extends Controller
             ->latest()
             ->first();
 
-        //kalau sudah mencapai max
+        // kalau sudah mencapai max attempt
         if ($lastAttempt && $lastAttempt->attempt_number >= $quiz->max_attempt) {
             return back()->with('error', 'Kesempatan habis');
         }
 
-        // buat attempt baru
         $attempt = QuizAttempt::create([
             'quiz_id' => $quizId,
             'user_id' => $userId,
@@ -48,20 +47,18 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        // LOCK kalau sudah selesai
         if ($attempt->finished_at) {
             return redirect()->route('quiz.result', $attemptId);
         }
 
-        // CEK WAKTU HABIS
         if ($this->isTimeUp($attempt)) {
-            return redirect()->route('quiz.submit', $attemptId);
+            return $this->submit($attemptId);
         }
 
         $questionIds = session('quiz_'.$attemptId);
 
         if (!$questionIds || !isset($questionIds[$index])) {
-            return redirect()->route('quiz.submit', $attemptId);
+            return $this->submit($attemptId);
         }
 
         $question = Question::with('options')
@@ -84,13 +81,13 @@ class AttemptController extends Controller
         $attempt = QuizAttempt::findOrFail($attemptId);
 
         if ($this->isTimeUp($attempt)) {
-            return redirect()->route('quiz.submit', $attemptId);
+            return $this->submit($attemptId);
         }
 
         $questionIds = session('quiz_'.$attemptId);
 
         if (!$questionIds || !isset($questionIds[$index])) {
-            return redirect()->route('quiz.question', [$attemptId, 0]);
+            return $this->submit($attemptId);
         }
 
         $questionId = $questionIds[$index];
@@ -112,35 +109,36 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        if ($this->isTimeUp($attempt)) {
+        // kalau belum selesai
+        if (!$attempt->finished_at) {
+
+            $questionIds = session('quiz_'.$attemptId);
+            $total = $questionIds ? count($questionIds) : 0;
+
+            $correct = 0;
+
+            foreach ($attempt->answers as $answer) {
+                $option = Option::find($answer->selected_option_id);
+
+                if ($option && $option->is_correct) {
+                    $correct++;
+                }
+            }
+
+            $score = $total ? ($correct / $total) * 100 : 0;
+
             $attempt->update([
+                'score' => $score,
                 'finished_at' => now()
             ]);
+
+            session()->forget('quiz_'.$attemptId);
         }
 
-        $questionIds = session('quiz_'.$attemptId);
-        $total = $questionIds ? count($questionIds) : 0;
-
-        $correct = 0;
-
-        foreach ($attempt->answers as $answer) {
-            $option = Option::find($answer->selected_option_id);
-
-            if ($option && $option->is_correct) {
-                $correct++;
-            }
-        }
-
-        $score = $total ? ($correct / $total) * 100 : 0;
-
-        $attempt->update([
-            'score' => $score,
-            'finished_at' => now()
+        return view('atlet.quiz.result', [
+            'attempt' => $attempt,
+            'score' => $attempt->score
         ]);
-
-        session()->forget('quiz_'.$attemptId);
-
-        return view('atlet.quiz.result', compact('attempt', 'score'));
     }
 
     private function isTimeUp($attempt)
