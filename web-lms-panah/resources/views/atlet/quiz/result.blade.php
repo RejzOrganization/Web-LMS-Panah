@@ -31,7 +31,7 @@
                     <a href="{{ route('quiz.atlet') }}" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">
                         Kembali ke Beranda Kuis
                     </a>
-                    <a href="{{ route('quiz.leaderboard', $quiz_id ?? 1) }}" class="btn btn-outline-secondary rounded-pill py-3 fw-bold border-0">
+                    <a href="{{ route('quiz.leaderboard', $attempt->quiz_id) }}" class="btn btn-outline-secondary rounded-pill py-3 fw-bold border-0">
                         <i class="bi bi-trophy me-2"></i>Lihat Leaderboard
                     </a>
                 </div>

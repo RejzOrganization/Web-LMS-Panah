@@ -13,20 +13,27 @@ class TugasController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $id = $request->input('id');
 
-        $tugas = Tugas::where('user_id', Auth::id())
-            ->when($search, function ($query, $search) {
-                return $query->where(function ($q) use ($search) {
-                    $q->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('deskripsi', 'like', '%' . $search . '%');
-                });
-            })
-            ->latest()
-            ->get();
+        $query = Tugas::where('user_id', Auth::id());
+
+        // Filter by ID (prioritas utama)
+        if ($id) {
+            $query->where('id', $id);
+        }
+
+        // Filter search (kalau tidak pakai id)
+        if ($search && !$id) {
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', '%' . $search . '%')
+                ->orWhere('deskripsi', 'like', '%' . $search . '%');
+            });
+        }
+
+        $tugas = $query->latest()->get();
 
         return view('pelatih.tugas', compact('tugas', 'search'));
     }
-
 
     public function store(Request $request)
     {
@@ -59,19 +66,21 @@ class TugasController extends Controller
     public function atlet(Request $request)
     {
         $search = $request->input('search');
+        $id = $request->input('id');
+        $query = Tugas::with(['pengumpulan' => function($q) {
+            $q->where('user_id', Auth::id());
+         }]);
+        if ($id) {
+            $query->where('id', $id);
+        }
+        if ($search && !$id) {
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', '%' . $search . '%')
+                ->orWhere('deskripsi', 'like', '%' . $search . '%');
+            });
+        }
 
-        $tugas = Tugas::with(['pengumpulan' => function($q) {
-                $q->where('user_id', Auth::id());
-            }])
-            ->when($search, function ($query, $search) {
-                return $query->where(function ($q) use ($search) {
-                    $q->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('deskripsi', 'like', '%' . $search . '%');
-                });
-            })
-            ->latest()
-            ->get();
-
+        $tugas = $query->latest()->get();
         return view('atlet.tugas', compact('tugas', 'search'));
     }
 

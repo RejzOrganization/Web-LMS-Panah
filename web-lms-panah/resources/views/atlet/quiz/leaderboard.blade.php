@@ -9,7 +9,10 @@
             <p class="text-muted small">Peringkat atlet dengan skor terbaik pada kuis ini</p>
         </div>
 
-        <a href="{{ url()->previous() }}" class="btn btn-light rounded-pill px-4 fw-bold border shadow-sm btn-sm">
+        <a href="{{ auth()->user()->role == 'pelatih' 
+                ? route('pelatih.quiz.index') 
+                : route('quiz.atlet') }}" 
+        class="btn btn-light rounded-pill px-4 fw-bold border shadow-sm btn-sm">
             <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
     </div>

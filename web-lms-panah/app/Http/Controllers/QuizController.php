@@ -13,29 +13,36 @@ class QuizController extends Controller
     {
         $userId = auth()->id();
         $search = $request->input('search');
+        $id = $request->input('id');
 
-        $quizzes = Quiz::with(['attempts' => function ($query) use ($userId) {
-            $query->where('user_id', $userId)
+        $query = Quiz::with(['attempts' => function ($q) use ($userId) {
+            $q->where('user_id', $userId)
                 ->latest();
         }])
-        ->when($search, function ($query, $search) {
-            return $query->where('title', 'like', '%' . $search . '%');
-        })
-        ->where('is_active', true)
-        ->latest()
-        ->get();
-
+        ->where('is_active', true);
+        if ($id) {
+            $query->where('id', $id);
+        }
+        if ($search && !$id) {
+            $query->where('title', 'like', '%' . $search . '%');
+        }
+        $quizzes = $query->latest()->get();
         return view('atlet.quiz.index', compact('quizzes', 'search'));
     }
     public function pelatihIndex(Request $request)
     {
         $search = $request->input('search');
+        $id = $request->input('id');
 
-        $quizzes = Quiz::when($search, function ($query, $search) {
-            return $query->where('title', 'like', '%' . $search . '%');
-        })
-        ->latest()
-        ->get();
+        $quizzes = Quiz::where('created_by', auth()->id())
+            ->when($id, function ($query, $id) {
+                return $query->where('id', $id);
+            })
+            ->when($search, function ($query, $search) {
+                return $query->where('title', 'like', '%' . $search . '%');
+            })
+            ->latest()
+            ->get();
 
         return view('pelatih.quiz.index', compact('quizzes', 'search'));
     }
@@ -95,7 +102,9 @@ class QuizController extends Controller
             'minggu' => $request->minggu //
         ]);
 
-        return back()->with('success', 'Quiz berhasil diupdate');
+        return redirect()
+        ->route('pelatih.quiz.index')
+        ->with('success', 'Perubahan quiz berhasil disimpan!');
     }
     public function destroy($id)
     {

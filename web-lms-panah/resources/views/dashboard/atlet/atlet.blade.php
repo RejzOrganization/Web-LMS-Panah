@@ -81,7 +81,8 @@
                             </div>
 
                             <div>
-                                <a href="{{ route('quiz.atlet', $q->id) }}" class="btn btn-sm btn-success rounded-pill px-3">
+                                <a href="{{ route('quiz.atlet', ['id' => $q->id]) }}"
+                                    class="btn btn-sm btn-success rounded-pill px-3">
                                     Kerjakan
                                 </a>
                             </div>
@@ -107,9 +108,10 @@
                             </div>
 
                             <div>
-                                <a href="{{ route('tugas.atlet') }}" class="btn btn-sm btn-warning rounded-pill px-3">
-                                    Lihat Tugas
-                                </a>
+                            <a href="{{ route('tugas.atlet', ['id' => $t->id]) }}" 
+                                class="btn btn-sm btn-warning rounded-pill px-3">
+                                Lihat Tugas
+                            </a>
                             </div>
 
                         </div>

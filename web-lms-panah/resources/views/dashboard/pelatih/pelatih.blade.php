@@ -149,24 +149,93 @@
 
         {{-- Tab Tugas (Mini List) --}}
         <div class="tab-pane fade" id="tugasContent" role="tabpanel">
-            <div class="card border-0 shadow-soft rounded-4 bg-white p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0">Kelola Tugas Atlet</h5>
-                    <a href="{{ route('tugas.pelatih') }}" class="btn btn-link text-primary fw-bold text-decoration-none small">Selengkapnya <i class="bi bi-arrow-right"></i></a>
+            <div class="row g-4">
+                @forelse($tugasTerbaru as $t)
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-soft rounded-4 p-3 hover-up bg-white h-100">
+                        
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-success-subtle rounded-3 p-2 me-3">
+                                    <i class="bi bi-journal-text text-success"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">{{ $t->judul ?? 'Tugas' }}</h6>
+                                    <small class="text-muted">Minggu {{ $t->minggu }}</small>
+                                </div>
+                            </div>
+
+                            <span class="badge bg-light text-dark rounded-pill px-3">
+                                Tugas
+                            </span>
+                        </div>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Dibuat: {{ $t->created_at->format('d M Y') }}
+                            </small>
+
+                            <a href="{{ route('tugas.pelatih') }}?id={{ $t->id }}" 
+                            class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                                Lihat
+                            </a>
+                        </div>
+
+                    </div>
                 </div>
-                <p class="text-muted small">Fitur ini membantu Anda memantau pengumpulan tugas terbaru.</p>
-                {{-- Di sini kamu bisa tambahkan foreach tugas singkat jika mau --}}
+                @empty
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-journal-x display-5 text-muted"></i>
+                    <p class="text-muted mt-3 fw-bold">Belum ada tugas dibuat</p>
+                </div>
+                @endforelse
             </div>
         </div>
 
         {{-- Tab Quiz (Mini List) --}}
-        <div class="tab-pane fade" id="quizContent" role="tabpanel">
-            <div class="card border-0 shadow-soft rounded-4 bg-white p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0">Bank Soal & Quiz</h5>
-                    <a href="{{ route('pelatih.quiz.index') }}" class="btn btn-link text-primary fw-bold text-decoration-none small">Selengkapnya <i class="bi bi-arrow-right"></i></a>
+       <div class="tab-pane fade" id="quizContent" role="tabpanel">
+            <div class="row g-4">
+                @forelse($quizTerbaru as $q)
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-soft rounded-4 p-3 hover-up bg-white h-100">
+
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-warning-subtle rounded-3 p-2 me-3">
+                                    <i class="bi bi-patch-question text-warning"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">{{ $q->title }}</h6>
+                                    <small class="text-muted">Minggu {{ $q->minggu }}</small>
+                                </div>
+                            </div>
+
+                            @if($q->is_active)
+                                <span class="badge bg-success rounded-pill px-3">Aktif</span>
+                            @else
+                                <span class="badge bg-secondary rounded-pill px-3">Draft</span>
+                            @endif
+                        </div>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Dibuat: {{ $q->created_at->format('d M Y') }}
+                            </small>
+
+                            <a href="{{ route('pelatih.quiz.index', ['id' => $q->id]) }}"
+                                class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-white">
+                                Lihat <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+
+                    </div>
                 </div>
-                <p class="text-muted small">Pantau skor rata-rata atlet dan kelola bank soal kuis Anda.</p>
+                @empty
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-patch-question display-5 text-muted"></i>
+                    <p class="text-muted mt-3 fw-bold">Belum ada quiz dibuat</p>
+                </div>
+                @endforelse
             </div>
         </div>
     </div>
