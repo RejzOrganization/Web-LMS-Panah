@@ -6,9 +6,12 @@
     <title>Register - LMS Panah</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    {{-- Tambahkan script reCAPTCHA --}}
+    {!! \Biscolab\ReCaptcha\Facades\ReCaptcha::htmlScriptTagJsApi() !!}
     <style>
         body { background-color: #f8f9fa; }
         .card { border-radius: 15px; }
+        .extra-small { font-size: 0.75rem; }
     </style>
 </head>
 <body>
@@ -20,8 +23,8 @@
                         <h3 class="text-center fw-bold text-primary mb-4">Pendaftaran Akun Baru</h3>
                         
                         @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul class="mb-0">
+                            <div class="alert alert-danger border-0 shadow-sm rounded-4">
+                                <ul class="mb-0 small">
                                     @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
                                 </ul>
                             </div>
@@ -39,48 +42,29 @@
                                 </div>
 
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Nama Lengkap</label>
-                                    <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
+                                    <label class="form-label small fw-bold text-muted">Nama Lengkap</label>
+                                    <input type="text" name="name" class="form-control rounded-3" value="{{ old('name') }}" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" name="email" class="form-control" value="{{ old('email') }}" required>
+                                    <label class="form-label small fw-bold text-muted">Email</label>
+                                    <input type="email" name="email" class="form-control rounded-3" value="{{ old('email') }}" required>
                                 </div>
 
                                 <div id="fieldPelatih" class="col-md-12 mb-3" style="display: none;">
-                                    <label class="form-label">Nomor Telepon/WhatsApp</label>
-                                    <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="0812...">
+                                    <label class="form-label small fw-bold text-muted">Nomor Telepon/WhatsApp</label>
+                                    <input type="text" name="phone" class="form-control rounded-3" value="{{ old('phone') }}" placeholder="0812...">
                                 </div>
 
                                 <div id="fieldAtlet" class="row p-0 m-0">
-                                    {{-- Ganti bagian input NISN di register.blade.php dengan ini --}}
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label small fw-bold">NISN</label>
-                                        <input type="text" name="nisn" id="nisn_input" class="form-control" 
+                                        <label class="form-label small fw-bold text-muted">NISN</label>
+                                        <input type="text" name="nisn" id="nisn_input" class="form-control rounded-3" 
                                             placeholder="10 Digit Angka" maxlength="10" value="{{ old('nisn') }}">
-                                        <small id="nisn_error" class="text-danger" style="display:none;">NISN harus 10 digit angka!</small>
+                                        <small id="nisn_error" class="text-danger extra-small" style="display:none;">NISN harus 10 digit angka!</small>
                                     </div>
-
-                                    {{-- Tambahkan script ini di bagian bawah sebelum tag </body> --}}
-                                    <script>
-                                        const nisnInput = document.getElementById('nisn_input');
-                                        
-                                        nisnInput.addEventListener('input', function (e) {
-                                            // Hapus karakter selain angka
-                                            this.value = this.value.replace(/[^0-9]/g, '');
-                                            
-                                            // Munculkan peringatan jika bukan 10 digit (opsional)
-                                            const errorHint = document.getElementById('nisn_error');
-                                            if (this.value.length > 0 && this.value.length < 10) {
-                                                errorHint.style.display = 'block';
-                                            } else {
-                                                errorHint.style.display = 'none';
-                                            }
-                                        });
-                                    </script>
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label">Tingkatan</label>
-                                        <select name="level" class="form-select">
+                                        <label class="form-label small fw-bold text-muted">Tingkatan</label>
+                                        <select name="level" class="form-select rounded-3">
                                             <option value="Pemula">Pemula</option>
                                             <option value="Menengah">Menengah</option>
                                             <option value="Mahir">Mahir</option>
@@ -89,13 +73,13 @@
                                 </div>
 
                                 <div class="col-md-12 mb-3">
-                                    <label class="form-label">Berkas Pendukung (PDF)</label>
-                                    <input type="file" name="document" class="form-control" accept="application/pdf" required>
-                                    <small class="text-muted">Upload sertifikat atau ID Card dalam format PDF.</small>
+                                    <label class="form-label small fw-bold text-muted">Berkas Pendukung (PDF/Gambar)</label>
+                                    <input type="file" name="document" class="form-control rounded-3" accept="application/pdf,image/png,image/jpeg" required>
+                                    <small class="text-muted extra-small">Format: PDF, PNG, atau JPG. Maksimal 10MB.</small>
                                 </div>
 
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Password</label>
+                                    <label class="form-label small fw-bold text-muted">Password</label>
                                     <div class="input-group">
                                         <input type="password" name="password" id="password" class="form-control" required>
                                         <button class="btn btn-outline-secondary" type="button" onclick="togglePass('password', 'toggleIcon1')">
@@ -104,7 +88,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label">Konfirmasi Password</label>
+                                    <label class="form-label small fw-bold text-muted">Konfirmasi Password</label>
                                     <div class="input-group">
                                         <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required>
                                         <button class="btn btn-outline-secondary" type="button" onclick="togglePass('password_confirmation', 'toggleIcon2')">
@@ -114,8 +98,15 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow">Kirim Data Pendaftaran</button>
-                            <p class="text-center mt-3">Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none">Login</a></p>
+                            {{-- BOX CAPTCHA --}}
+                            <div class="mb-4 d-flex justify-content-center">
+                                {!! \Biscolab\ReCaptcha\Facades\ReCaptcha::htmlFormSnippet() !!}
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow rounded-pill">
+                                <i class="bi bi-send-fill me-2"></i> Kirim Data Pendaftaran
+                            </button>
+                            <p class="text-center mt-3 text-muted small">Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none fw-bold">Login</a></p>
                         </form>
                     </div>
                 </div>
@@ -127,6 +118,7 @@
         const roleSelect = document.getElementById('roleSelect');
         const fieldPelatih = document.getElementById('fieldPelatih');
         const fieldAtlet = document.getElementById('fieldAtlet');
+        const nisnInput = document.getElementById('nisn_input');
 
         function toggleFields() {
             if (roleSelect.value === 'pelatih') {
@@ -149,6 +141,12 @@
                 icon.classList.replace("bi-eye", "bi-eye-slash");
             }
         }
+
+        nisnInput.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            const errorHint = document.getElementById('nisn_error');
+            errorHint.style.display = (this.value.length > 0 && this.value.length < 10) ? 'block' : 'none';
+        });
 
         roleSelect.addEventListener('change', toggleFields);
         window.addEventListener('load', toggleFields);

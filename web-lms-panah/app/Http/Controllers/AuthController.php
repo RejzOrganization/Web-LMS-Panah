@@ -20,7 +20,8 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:pelatih,atlet',
-            'document' => 'required|mimes:pdf|max:10240', // 10MB
+            'document' => 'required|mimes:pdf,png,jpg,jpeg|max:10240', // 10MB
+            'g-recaptcha-response' => 'recaptcha',
         ];
 
         // Validasi tambahan berdasarkan role
@@ -37,12 +38,14 @@ class AuthController extends Controller
             'nisn.numeric' => 'NISN hanya boleh berisi angka.',
             'nisn.digits' => 'NISN harus tepat 10 digit angka.',
             'phone.required' => 'Nomor telepon wajib diisi untuk Pelatih.',
-            'document.mimes' => 'Berkas harus dalam format PDF.',
+            'document.mimes' => 'Berkas harus dalam format PDF, PNG, atau JPEG.',
+            'g-recaptcha-response.recaptcha' => 'Silakan centang kotak "I\'m not a robot" untuk melanjutkan.',
         ]);
 
         $documentPath = null;
         if ($request->hasFile('document')) {
             $file = $request->file('document');
+            $extension = $file->getClientOriginalExtension();
             $fileName = time() . "_" . str_replace(' ', '_', $request->name) . ".pdf";
             $file->move(public_path('uploads/documents'), $fileName);
             $documentPath = 'uploads/documents/' . $fileName;
