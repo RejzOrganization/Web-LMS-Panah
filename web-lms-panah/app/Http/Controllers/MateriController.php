@@ -14,13 +14,14 @@ class MateriController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. Validasi Input dengan Pesan Bahasa Indonesia
+        // 1. Validasi Input dengan Pesan Bahasa Indonesia + Input PDF
         $request->validate([
             'judul' => 'required|max:255',
             'deskripsi' => 'required',
             'minggu_ke' => 'required|integer|min:1',
             'level_target' => 'required|in:Pemula,Menengah,Mahir',
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048', 
+            'pdf' => 'nullable|mimes:pdf|max:10240', // Tambahan PDF
         ], [
             'judul.required' => 'Judul materi tidak boleh kosong.',
             'judul.max' => 'Judul materi terlalu panjang (maksimal 255 karakter).',
@@ -30,6 +31,8 @@ class MateriController extends Controller
             'gambar.image' => 'File yang diunggah harus berupa gambar.',
             'gambar.mimes' => 'Format gambar yang didukung adalah JPG, PNG, dan JPEG.',
             'gambar.max' => 'Ukuran gambar terlalu besar (maksimal 2MB).',
+            'pdf.mimes' => 'File pendukung harus berupa PDF.',
+            'pdf.max' => 'Ukuran PDF maksimal 10MB.',
         ]);
 
         try {
@@ -42,11 +45,9 @@ class MateriController extends Controller
                 'video_url' => $request->video_url,
             ];
 
-            // 2. Proses Upload Gambar
+            // 2. Proses Upload Gambar (Simpan ke kolom thumbnail sesuai migrasimu)
             if ($request->hasFile('gambar')) {
                 $path = public_path('uploads/materi');
-                
-                // Buat folder otomatis jika belum ada
                 if (!File::isDirectory($path)) {
                     File::makeDirectory($path, 0777, true, true);
                 }
@@ -54,17 +55,29 @@ class MateriController extends Controller
                 $file = $request->file('gambar');
                 $nama_file = time() . "_" . str_replace(' ', '_', $request->judul) . "." . $file->getClientOriginalExtension();
                 $file->move($path, $nama_file);
-                $data['gambar'] = $nama_file;
+                $data['thumbnail'] = $nama_file; // Diubah ke thumbnail sesuai migrasi
             }
 
-            // 3. Eksekusi Simpan
+            // 3. Proses Upload PDF
+            if ($request->hasFile('pdf')) {
+                $pathPdf = public_path('uploads/materi/pdf');
+                if (!File::isDirectory($pathPdf)) {
+                    File::makeDirectory($pathPdf, 0777, true, true);
+                }
+
+                $filePdf = $request->file('pdf');
+                $nama_pdf = time() . "_pdf_" . str_replace(' ', '_', $request->judul) . ".pdf";
+                $filePdf->move($pathPdf, $nama_pdf);
+                $data['pdf_path'] = $nama_pdf;
+            }
+
+            // 4. Eksekusi Simpan
             Materi::create($data);
 
             return back()->with('success', 'Materi pembelajaran berhasil ditambahkan!');
 
         } catch (\Exception $e) {
-            // Jika gagal karena masalah database atau sistem lainnya
-            return back()->withInput()->withErrors(['error' => 'Gagal menyimpan materi. Terjadi gangguan pada sistem.']);
+            return back()->withInput()->withErrors(['error' => 'Gagal menyimpan materi: ' . $e->getMessage()]);
         }
     }
 
@@ -99,6 +112,7 @@ class MateriController extends Controller
             'minggu_ke' => 'required|integer',
             'level_target' => 'required',
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'pdf' => 'nullable|mimes:pdf|max:10240',
         ], [
             'judul.required' => 'Judul tidak boleh kosong.',
             'deskripsi.required' => 'Deskripsi wajib diisi.',
@@ -115,20 +129,30 @@ class MateriController extends Controller
             ];
 
             if ($request->hasFile('gambar')) {
-                // Hapus file lama jika ada penggantian gambar
-                if ($materi->gambar && file_exists(public_path('uploads/materi/' . $materi->gambar))) {
-                    @unlink(public_path('uploads/materi/' . $materi->gambar));
+                // Hapus file lama (kolom thumbnail)
+                if ($materi->thumbnail && file_exists(public_path('uploads/materi/' . $materi->thumbnail))) {
+                    @unlink(public_path('uploads/materi/' . $materi->thumbnail));
                 }
                 
                 $file = $request->file('gambar');
                 $nama_file = time() . "_" . str_replace(' ', '_', $request->judul) . "." . $file->getClientOriginalExtension();
                 $file->move(public_path('uploads/materi'), $nama_file);
-                $data['gambar'] = $nama_file;
+                $data['thumbnail'] = $nama_file;
+            }
+
+            if ($request->hasFile('pdf')) {
+                if ($materi->pdf_path && file_exists(public_path('uploads/materi/pdf/' . $materi->pdf_path))) {
+                    @unlink(public_path('uploads/materi/pdf/' . $materi->pdf_path));
+                }
+                
+                $filePdf = $request->file('pdf');
+                $nama_pdf = time() . "_pdf_" . str_replace(' ', '_', $request->judul) . ".pdf";
+                $filePdf->move(public_path('uploads/materi/pdf'), $nama_pdf);
+                $data['pdf_path'] = $nama_pdf;
             }
 
             $materi->update($data);
 
-            // Redirect ke dashboard utama (otomatis sesuai role)
             return redirect()->route('dashboard')->with('success', 'Materi berhasil diperbarui!');
 
         } catch (\Exception $e) {
@@ -144,9 +168,11 @@ class MateriController extends Controller
         $materi = Materi::findOrFail($id);
 
         try {
-            // Hapus file fisik jika ada
-            if ($materi->gambar && file_exists(public_path('uploads/materi/' . $materi->gambar))) {
-                unlink(public_path('uploads/materi/' . $materi->gambar));
+            if ($materi->thumbnail && file_exists(public_path('uploads/materi/' . $materi->thumbnail))) {
+                unlink(public_path('uploads/materi/' . $materi->thumbnail));
+            }
+            if ($materi->pdf_path && file_exists(public_path('uploads/materi/pdf/' . $materi->pdf_path))) {
+                unlink(public_path('uploads/materi/pdf/' . $materi->pdf_path));
             }
 
             $materi->delete();

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->text('deskripsi');
             $table->string('video_url')->nullable();
             $table->string('thumbnail')->nullable();
+            $table->string('pdf_path')->nullable();
             $table->integer('minggu_ke'); 
             $table->enum('level_target', ['Pemula', 'Menengah', 'Mahir']); 
             $table->timestamps();
