@@ -16,7 +16,8 @@ class Materi extends Model
         'thumbnail', 
         'minggu_ke', 
         'level_target',
-        'gambar'
+        'gambar',
+        'pdf_path',
     ];
 
     /**
