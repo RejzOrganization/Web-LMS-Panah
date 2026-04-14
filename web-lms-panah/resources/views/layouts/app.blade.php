@@ -6,18 +6,18 @@
     <title>LMS Panah - Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --sidebar-width: 260px;
+            --sidebar-width: 280px;
             --primary-color: #0d6efd;
             --dark-blue: #0a58ca;
-            --bg-light: #f4f7f6;
+            --bg-light: #f8fafc;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-light);
             transition: all 0.3s;
         }
@@ -30,78 +30,84 @@
             left: 0;
             top: 0;
             background: #ffffff;
-            border-right: 1px solid #e9ecef;
+            border-right: 1px solid rgba(0,0,0,0.05);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 1001;
+            z-index: 1050;
             display: flex;
             flex-direction: column;
         }
 
-        /* Sidebar saat ditutup */
         #sidebar.collapsed {
             left: calc(-1 * var(--sidebar-width));
         }
 
         .sidebar-header {
             padding: 1.5rem;
-            border-bottom: 1px solid #f8f9fa;
+            border-bottom: 1px solid #f8fafc;
         }
 
         .sidebar-brand {
-            font-size: 1.25rem;
-            font-weight: 700;
+            font-size: 1.2rem;
+            font-weight: 800;
             color: var(--primary-color);
             text-decoration: none;
             display: flex;
             align-items: center;
+            letter-spacing: -0.5px;
         }
 
         .nav-menu {
             flex-grow: 1;
-            padding: 1rem;
+            padding: 1.2rem;
             overflow-y: auto;
         }
 
         .nav-label {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 800;
             text-transform: uppercase;
-            color: #adb5bd;
-            letter-spacing: 1px;
-            margin: 1.5rem 0 0.5rem 0.5rem;
+            color: #94a3b8;
+            letter-spacing: 1.5px;
+            margin: 2rem 0 0.8rem 0.5rem;
         }
 
         .nav-item-link {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1rem;
-            color: #495057;
+            padding: 0.8rem 1.1rem;
+            color: #64748b;
             text-decoration: none;
             border-radius: 12px;
-            margin-bottom: 0.2rem;
-            transition: all 0.2s;
-            font-weight: 500;
+            margin-bottom: 0.3rem;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
         }
 
         .nav-item-link i {
             margin-right: 0.8rem;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
 
         .nav-item-link:hover {
-            background-color: #f1f4f9;
+            background-color: #f1f5f9;
             color: var(--primary-color);
+            transform: translateX(4px);
         }
 
         .nav-item-link.active {
             background-color: var(--primary-color);
+            color: #ffffff !important;
+            box-shadow: 0 10px 15px -3px rgba(13, 110, 253, 0.25);
+        }
+
+        .nav-item-link.active i {
             color: #ffffff;
-            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
         }
 
         /* Topbar Biru */
         .topbar {
-            height: 65px;
+            height: 70px;
             background: var(--primary-color);
             position: fixed;
             top: 0;
@@ -110,30 +116,36 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 1.5rem;
+            padding: 0 2rem;
             z-index: 1000;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
         }
 
-        /* Topbar saat sidebar ditutup */
         .topbar.full-width {
             left: 0;
         }
 
         .topbar .btn-toggle {
-            color: white;
-            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.6rem;
             padding: 0;
             border: none;
             background: none;
+            transition: 0.2s;
+        }
+        
+        .topbar .btn-toggle:hover {
+            color: #ffffff;
+            transform: scale(1.1);
         }
 
         /* Wrapper Konten */
         #content-wrapper {
             margin-left: var(--sidebar-width);
-            margin-top: 65px;
+            margin-top: 70px;
             padding: 2rem;
+            min-height: calc(100vh - 70px);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -142,26 +154,29 @@
         }
 
         .sidebar-footer {
-            padding: 1rem;
-            background: #f8f9fa;
+            padding: 1.2rem;
+            border-top: 1px solid #f1f5f9;
+            background-color: #ffffff;
         }
 
         @media (max-width: 991.98px) {
             #sidebar { left: calc(-1 * var(--sidebar-width)); }
-            #sidebar.active { left: 0; }
+            #sidebar.active { left: 0; box-shadow: 20px 0 25px -5px rgba(0,0,0,0.1); }
             .topbar, #content-wrapper { left: 0; margin-left: 0; }
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 
     <nav id="sidebar">
         <div class="sidebar-header d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="sidebar-brand">
-                <i class="bi bi-bullseye me-2"></i>LMS PANAH
+            <a href="{{ url('/') }}" class="sidebar-brand text-decoration-none">
+                <div class="bg-primary text-white rounded-3 p-1 me-2 d-inline-flex">
+                    <i class="bi bi-bullseye fs-5"></i>
+                </div>
+                <span>LMS PANAHAN</span>
             </a>
-            <button class="btn d-lg-none" id="closeSidebar">
+            <button class="btn d-lg-none text-muted" id="closeSidebar">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
@@ -175,99 +190,90 @@
             @auth
                 <div class="nav-label">Menu {{ ucfirst(Auth::user()->role) }}</div>
                 
-                {{-- Menu Khusus Super Admin --}}
                 @if(Auth::user()->role == 'super_admin')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
-                        <i class="bi bi-shield-lock"></i> Panel Super Admin
+                        <i class="bi bi-shield-lock"></i> Panel Kontrol
                     </a>
 
-                {{-- Menu Khusus Admin Berita --}}
                 @elseif(Auth::user()->role == 'admin')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-newspaper"></i> Kelola Berita
                     </a>
 
-                {{-- Menu Khusus Pelatih --}}
                 @elseif(Auth::user()->role == 'pelatih')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
-                        <i class="bi bi-person-video3"></i> Dashboard Pelatih
+                        <i class="bi bi-grid-1x2"></i> Ringkasan
                     </a>
-                    <a href="{{ route('jadwal.index') }}" class="nav-item-link {{ Request::is('jadwal*') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-event"></i> Jadwal Latihan
+                    <a href="{{ route('jadwal.index') }}" class="nav-item-link {{ Request::is('*jadwal*') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-week"></i> Jadwal Latihan
                     </a>
-                    <a href="{{ route('tugas.pelatih') }}" class="nav-item-link {{ Request::is('pelatih/tugas*') ? 'active' : '' }}">
+                    <a href="{{ route('tugas.pelatih') }}" class="nav-item-link {{ Request::is('*tugas*') ? 'active' : '' }}">
                         <i class="bi bi-journal-check"></i> Tugas
                     </a>
-                    <a href="{{ route('pelatih.quiz.index') }}" class="nav-item-link {{ Request::is('pelatih/quiz*') ? 'active' : '' }}">
+                    <a href="{{ route('pelatih.quiz.index') }}" class="nav-item-link {{ Request::is('*quiz*') ? 'active' : '' }}">
                         <i class="bi bi-ui-checks"></i> Quiz
                     </a>
 
-                {{-- Menu Khusus Atlet --}}
                 @elseif(Auth::user()->role == 'atlet')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
-                        <i class="bi bi-mortarboard"></i> Dashboard Atlet
+                        <i class="bi bi-speedometer2"></i> Dashboard
                     </a>
-                    <a href="{{ route('jadwal.atlet') }}" class="nav-item-link {{ Request::is('atlet/jadwal*') ? 'active' : '' }}">
+                    <a href="{{ route('jadwal.atlet') }}" class="nav-item-link {{ Request::is('*jadwal*') ? 'active' : '' }}">
                         <i class="bi bi-calendar-check"></i> Jadwal Latihan
                     </a>
-                    <a href="{{ route('tugas.atlet') }}" class="nav-item-link {{ Request::is('atlet/tugas*') ? 'active' : '' }}">
-                        <i class="bi bi-journal-check"></i> Tugas
+                    <a href="{{ route('tugas.atlet') }}" class="nav-item-link {{ Request::is('*tugas*') ? 'active' : '' }}">
+                        <i class="bi bi-journal-text"></i> Tugas
                     </a>
-                    <a href="{{ route('quiz.atlet') }}" class="nav-item-link {{ Request::is('atlet/quiz*') ? 'active' : '' }}">
-                        <i class="bi bi-ui-checks"></i> Quiz
+                    <a href="{{ route('quiz.atlet') }}" class="nav-item-link {{ Request::is('*quiz*') ? 'active' : '' }}">
+                        <i class="bi bi-patch-question"></i> Quiz
                     </a>
                 @endif
 
-                {{-- MENU INI BISA DIAKSES SEMUA ROLE TERMASUK ATLET --}}
-                <div class="nav-label">Konfigurasi Akun</div>
+                <div class="nav-label">Akun</div>
                 <a href="{{ route('profile.index') }}" class="nav-item-link {{ Request::is('profile*') ? 'active' : '' }}">
-                    <i class="bi bi-person-gear"></i> Edit Profil
+                    <i class="bi bi-person-circle"></i> Edit Profil
                 </a>
             @endauth
         </div>
 
         <div class="sidebar-footer">
             @auth
-                <div class="d-flex align-items-center mb-3 px-2">
-                    {{-- Perbaikan Foto Profil Sidebar --}}
+                <div class="d-flex align-items-center mb-3 px-1">
                     @if(Auth::user()->avatar)
                         <img src="{{ asset('uploads/avatars/'.Auth::user()->avatar) }}?v={{ time() }}" 
-                            class="rounded-circle me-2 border border-2 border-primary" 
-                            style="width: 38px; height: 38px; object-fit: cover;">
+                            class="rounded-circle me-2 border border-2 border-primary-subtle" 
+                            style="width: 40px; height: 40px; object-fit: cover;">
                     @else
-                        <i class="bi bi-person-circle fs-3 text-primary me-2"></i>
+                        <div class="bg-primary-subtle text-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="bi bi-person-fill fs-5"></i>
+                        </div>
                     @endif
                     
                     <div class="overflow-hidden">
-                        <p class="mb-0 fw-bold small text-dark text-truncate">{{ Auth::user()->name }}</p>
-                        <span class="text-muted" style="font-size: 0.65rem;">{{ strtoupper(Auth::user()->role) }}</span>
+                        <p class="mb-0 fw-bold small text-dark text-truncate" style="max-width: 150px;">{{ Auth::user()->name }}</p>
+                        <span class="badge bg-light text-primary border p-1" style="font-size: 0.6rem;">{{ strtoupper(Auth::user()->role) }}</span>
                     </div>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-danger w-100 fw-bold shadow-sm">
+                    <button type="submit" class="btn btn-sm btn-outline-danger w-100 fw-bold rounded-pill">
                         <i class="bi bi-box-arrow-right me-1"></i> Keluar
                     </button>
                 </form>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-primary btn-sm w-100 fw-bold mb-2">Login</a>
-                <a href="{{ route('register') }}" class="btn btn-outline-secondary btn-sm w-100 fw-bold">Daftar</a>
             @endauth
         </div>
     </nav>
 
     <div class="topbar" id="topbar">
         <button class="btn-toggle" id="sidebarToggle">
-            <i class="bi bi-list"></i>
+            <i class="bi bi-text-indent-left"></i>
         </button>
         
         <div class="d-flex align-items-center text-white">
-            <div class="text-end me-3 d-none d-md-block">
+            <div class="text-end d-none d-md-block">
                 <div class="small fw-bold">{{ date('l, d F Y') }}</div>
-                <div style="font-size: 0.7rem; opacity: 0.8;">LMS Panahan Indonesia</div>
+                <div style="font-size: 0.7rem; opacity: 0.8; text-align: right;">LMS Panahan Indonesia</div>
             </div>
-            <div class="vr me-3 opacity-25"></div>
-            <i class="bi bi-bell-fill fs-5 me-2"></i>
         </div>
     </div>
 
@@ -284,15 +290,12 @@
         const toggleBtn = document.getElementById('sidebarToggle');
         const closeBtn = document.getElementById('closeSidebar');
 
-        // Fungsi Toggle Sidebar
         function toggleSidebar() {
             if (window.innerWidth > 992) {
-                // Desktop Mode: Geser & Lebarkan konten
                 sidebar.classList.toggle('collapsed');
                 topbar.classList.toggle('full-width');
                 wrapper.classList.toggle('full-width');
             } else {
-                // Mobile Mode: Slide in/out
                 sidebar.classList.toggle('active');
             }
         }
@@ -300,11 +303,9 @@
         toggleBtn.addEventListener('click', toggleSidebar);
         closeBtn.addEventListener('click', toggleSidebar);
 
-        // Menutup sidebar saat klik di luar area pada mobile
         document.addEventListener('click', function(event) {
             const isClickInsideSidebar = sidebar.contains(event.target);
             const isClickInsideToggle = toggleBtn.contains(event.target);
-            
             if (!isClickInsideSidebar && !isClickInsideToggle && sidebar.classList.contains('active')) {
                 sidebar.classList.remove('active');
             }

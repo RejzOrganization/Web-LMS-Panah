@@ -1,69 +1,56 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
-    {{-- Header Page --}}
-    <div class="mb-4">
-        <h2 class="fw-bold text-primary mb-1"><i class="bi bi-calendar-week me-2"></i>Manajemen Jadwal</h2>
-        <p class="text-muted">Atur dan kelola waktu latihan memanah untuk para atlet Anda.</p>
+<div class="container py-5">
+    {{-- 1. Header Page (Standard Konsisten) --}}
+    <div class="mb-5">
+        <h2 class="fw-bold text-dark mb-1 tracking-tight">
+            <i class="bi bi-calendar-week text-primary me-2"></i>Manajemen Jadwal
+        </h2>
+        <p class="text-muted small">Atur dan kelola waktu latihan memanah untuk para atlet Anda secara sistematis.</p>
     </div>
 
-    {{-- Card Form Tambah Jadwal --}}
-    <div class="card shadow-sm border-0 rounded-4 mb-4">
-        <div class="card-header bg-white border-0 py-3">
-            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Tambah Jadwal Latihan Baru</h6>
+    {{-- 2. Card Form Tambah Jadwal --}}
+    <div class="card border-0 shadow-soft rounded-4 mb-5 bg-white overflow-hidden">
+        <div class="card-header bg-dark text-white py-3 px-4 border-0">
+            <h6 class="fw-bold mb-0 small text-uppercase tracking-widest"><i class="bi bi-plus-circle me-2 text-primary"></i>Tambah Sesi Baru</h6>
         </div>
-        <div class="card-body pt-0">
+        <div class="card-body p-4 p-md-5">
             <form action="{{ route('jadwal.store') }}" method="POST" id="formJadwal">
                 @csrf
-                <div class="row g-3 align-items-end">
+                <div class="row g-4 align-items-end">
                     <div class="col-md-2">
-                        <label class="small fw-bold text-secondary mb-1">Pertemuan Ke-</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-hash"></i></span>
-                            <input type="number" name="pertemuan_ke" class="form-control rounded-end-3 border-light bg-light" placeholder="1" required>
-                        </div>
+                        <label class="extra-small fw-bold text-muted text-uppercase mb-1">Pertemuan #</label>
+                        <input type="number" name="pertemuan_ke" class="form-control premium-input" placeholder="1" required>
                     </div>
 
                     <div class="col-md-2">
-                        <label class="small fw-bold text-secondary mb-1">Hari</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-calendar-day"></i></span>
-                            <select name="hari" class="form-select rounded-end-3 border-light bg-light">
-                                @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
-                                    <option value="{{ $hari }}">{{ $hari }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <label class="extra-small fw-bold text-muted text-uppercase mb-1">Hari</label>
+                        <select name="hari" class="form-select premium-input">
+                            @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
+                                <option value="{{ $hari }}">{{ $hari }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="col-md-2">
-                        <label class="small fw-bold text-secondary mb-1">Tanggal</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-calendar3"></i></span>
-                            <input type="date" name="tanggal" class="form-control rounded-end-3 border-light bg-light" required>
-                        </div>
+                        <label class="extra-small fw-bold text-muted text-uppercase mb-1">Tanggal</label>
+                        <input type="date" name="tanggal" class="form-control premium-input" required>
                     </div>
 
                     <div class="col-md-2">
-                        <label class="small fw-bold text-secondary mb-1">Jam Mulai</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-clock"></i></span>
-                            <input type="time" name="waktu_awal" id="waktu_awal" class="form-control rounded-end-3 border-light bg-light" required>
-                        </div>
+                        <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Mulai</label>
+                        <input type="time" name="waktu_awal" id="waktu_awal" class="form-control premium-input" required>
                     </div>
 
                     <div class="col-md-2">
-                        <label class="small fw-bold text-secondary mb-1">Jam Selesai</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-clock-fill"></i></span>
-                            <input type="time" name="waktu_akhir" id="waktu_akhir" class="form-control rounded-end-3 border-light bg-light" required>
-                        </div>
+                        <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Selesai</label>
+                        <input type="time" name="waktu_akhir" id="waktu_akhir" class="form-control premium-input" required>
                     </div>
 
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold shadow-sm py-2">
-                            <i class="bi bi-plus-lg me-1"></i> Simpan
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2-5 fw-bold shadow-sm transition-all">
+                            <i class="bi bi-save me-1"></i> Simpan
                         </button>
                     </div>
                 </div>
@@ -71,20 +58,20 @@
         </div>
     </div>
 
-    {{-- Card Daftar Jadwal --}}
-    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
-        <div class="card-header bg-white py-3 border-bottom">
-            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars me-2 text-primary"></i>Daftar Jadwal Tersimpan</h6>
+    {{-- 3. Card Daftar Jadwal --}}
+    <div class="card border-0 shadow-soft rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white py-4 px-4 border-bottom">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars me-2 text-primary"></i>Jadwal Tersimpan</h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light text-secondary small text-uppercase">
+                    <thead class="bg-light text-muted small text-uppercase">
                         <tr>
-                            <th class="ps-4 py-3">Pertemuan</th>
-                            <th>Hari & Tanggal</th>
-                            <th>Alokasi Waktu</th>
-                            <th class="text-center pe-4">Aksi</th>
+                            <th class="ps-4 py-3 border-0">SESI</th>
+                            <th class="border-0">HARI & TANGGAL</th>
+                            <th class="border-0">ALOKASI WAKTU</th>
+                            <th class="text-center pe-4 border-0">AKSI</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -97,21 +84,21 @@
                             </td>
                             <td>
                                 <div class="fw-bold text-dark">{{ $j->hari }}</div>
-                                <div class="text-muted small">{{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }}</div>
+                                <div class="text-muted extra-small">{{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }}</div>
                             </td>
                             <td>
-                                <span class="badge bg-light text-dark border fw-medium px-3 py-2">
-                                    <i class="bi bi-clock me-1 text-warning"></i> {{ $j->waktu_awal }} - {{ $j->waktu_akhir }}
+                                <span class="badge bg-light text-dark border fw-medium px-3 py-2 rounded-pill shadow-sm">
+                                    <i class="bi bi-clock me-1 text-warning"></i> 
+                                    {{ date('H:i', strtotime($j->waktu_awal)) }} - {{ date('H:i', strtotime($j->waktu_akhir)) }}
                                 </span>
                             </td>
                             <td class="text-center pe-4">
-                                <div class="btn-group shadow-sm rounded-3 overflow-hidden border">
+                                <div class="btn-group shadow-sm rounded-pill overflow-hidden border">
                                     <button class="btn btn-white btn-sm px-3 border-end" data-bs-toggle="modal" data-bs-target="#editModal{{ $j->id }}">
                                         <i class="bi bi-pencil-square text-warning"></i>
                                     </button>
                                     <form action="{{ route('jadwal.delete', $j->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
+                                        @csrf @method('DELETE')
                                         <button type="button" class="btn btn-white btn-sm px-3 btn-hapus">
                                             <i class="bi bi-trash3 text-danger"></i>
                                         </button>
@@ -120,50 +107,49 @@
                             </td>
                         </tr>
 
-                        {{-- MODAL EDIT --}}
+                        {{-- MODAL EDIT JADWAL --}}
                         <div class="modal fade" id="editModal{{ $j->id }}" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                                    <div class="modal-header bg-warning border-0 py-3">
-                                        <h5 class="modal-title fw-bold text-white"><i class="bi bi-pencil-square me-2"></i>Edit Jadwal</h5>
+                                <div class="modal-content border-0 shadow-lg rounded-5 overflow-hidden">
+                                    <div class="modal-header bg-dark text-white border-0 p-4">
+                                        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-warning"></i>Edit Sesi Latihan</h5>
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <form action="{{ route('jadwal.update', $j->id) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-                                        <div class="modal-body p-4">
-                                            <div class="mb-3">
-                                                <label class="form-label fw-bold small text-muted">Sesi Pertemuan</label>
-                                                <input type="number" name="pertemuan_ke" class="form-control rounded-3" value="{{ $j->pertemuan_ke }}" required>
+                                        @csrf @method('PUT')
+                                        <div class="modal-body p-4 p-md-5">
+                                            <div class="mb-4">
+                                                <label class="extra-small fw-bold text-muted text-uppercase mb-1">Sesi Pertemuan</label>
+                                                <input type="number" name="pertemuan_ke" class="form-control premium-input" value="{{ $j->pertemuan_ke }}" required>
                                             </div>
-                                            <div class="row g-3">
+                                            <div class="row g-3 mb-4">
                                                 <div class="col-md-6">
-                                                    <label class="form-label fw-bold small text-muted">Hari</label>
-                                                    <select name="hari" class="form-select rounded-3">
+                                                    <label class="extra-small fw-bold text-muted text-uppercase mb-1">Hari</label>
+                                                    <select name="hari" class="form-select premium-input">
                                                         @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
                                                             <option value="{{ $hari }}" {{ $j->hari == $hari ? 'selected' : '' }}>{{ $hari }}</option>
                                                         @endforeach
                                                     </select>
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="form-label fw-bold small text-muted">Tanggal</label>
-                                                    <input type="date" name="tanggal" class="form-control rounded-3" value="{{ $j->tanggal }}" required>
+                                                    <label class="extra-small fw-bold text-muted text-uppercase mb-1">Tanggal</label>
+                                                    <input type="date" name="tanggal" class="form-control premium-input" value="{{ $j->tanggal }}" required>
                                                 </div>
                                             </div>
-                                            <div class="row g-3 mt-1">
+                                            <div class="row g-3">
                                                 <div class="col-md-6">
-                                                    <label class="form-label fw-bold small text-muted">Mulai</label>
-                                                    <input type="time" name="waktu_awal" class="form-control rounded-3" value="{{ $j->waktu_awal }}" required>
+                                                    <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Mulai</label>
+                                                    <input type="time" name="waktu_awal" class="form-control premium-input" value="{{ $j->waktu_awal }}" required>
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="form-label fw-bold small text-muted">Selesai</label>
-                                                    <input type="time" name="waktu_akhir" class="form-control rounded-3" value="{{ $j->waktu_akhir }}" required>
+                                                    <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Selesai</label>
+                                                    <input type="time" name="waktu_akhir" class="form-control premium-input" value="{{ $j->waktu_akhir }}" required>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="modal-footer bg-light border-0 p-3">
-                                            <button type="button" class="btn btn-secondary px-4 rounded-pill border-0" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-warning px-4 rounded-pill fw-bold shadow-sm text-white border-0">Update Jadwal</button>
+                                        <div class="modal-footer bg-light border-0 p-4">
+                                            <button type="button" class="btn btn-secondary px-4 rounded-pill fw-bold border-0" data-bs-dismiss="modal">Batal</button>
+                                            <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm border-0">Simpan Perubahan</button>
                                         </div>
                                     </form>
                                 </div>
@@ -172,8 +158,10 @@
                         @empty
                         <tr>
                             <td colspan="4" class="text-center py-5">
-                                <i class="bi bi-calendar-x display-4 text-muted opacity-25"></i>
-                                <h6 class="text-muted fw-bold mt-2">Belum ada jadwal yang tersedia</h6>
+                                <div class="opacity-25 py-4">
+                                    <i class="bi bi-calendar-x display-4 text-muted"></i>
+                                    <h6 class="text-muted fw-bold mt-2">Belum ada jadwal yang tersedia</h6>
+                                </div>
                             </td>
                         </tr>
                         @endforelse
@@ -198,7 +186,8 @@
                 icon: 'error',
                 title: 'Waktu Tidak Valid',
                 text: 'Waktu selesai harus lebih lambat dari waktu mulai!',
-                confirmButtonColor: '#0d6efd'
+                confirmButtonColor: '#0d6efd',
+                customClass: { popup: 'rounded-4' }
             });
         }
     });
@@ -209,7 +198,8 @@
             title: 'Berhasil!',
             text: '{{ session('success') }}',
             confirmButtonColor: '#0d6efd',
-            timer: 2500
+            timer: 2500,
+            customClass: { popup: 'rounded-4' }
         });
     @endif
 
@@ -218,7 +208,8 @@
             icon: 'error',
             title: 'Gagal!',
             html: '{!! session('error') ?? "Periksa kembali data yang Anda masukkan." !!}',
-            confirmButtonColor: '#dc3545'
+            confirmButtonColor: '#dc3545',
+            customClass: { popup: 'rounded-4' }
         });
     @endif
 
@@ -234,29 +225,47 @@
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Ya, Hapus!',
                 cancelButtonText: 'Batal',
-                reverseButtons: true
+                reverseButtons: true,
+                customClass: { popup: 'rounded-4' }
             }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+                if (result.isConfirmed) form.submit();
             });
         });
     });
 </script>
 
 <style>
-    .bg-primary-subtle { background-color: #eef4ff !important; }
-    .shadow-soft { box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03); }
-    .input-group-text { border-right: none; }
-    .form-control, .form-select { border-left: none; }
-    .form-control:focus, .form-select:focus {
-        background-color: #fff;
-        border-color: #dee2e6;
-        box-shadow: none;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    body { background-color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    .fw-black { font-weight: 800; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .extra-small { font-size: 0.65rem; }
+
+    .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; border: 1px solid rgba(0, 0, 0, 0.03) !important; }
+
+    .premium-input { 
+        border: 1px solid #eef0f2; 
+        background-color: #fcfdfe; 
+        padding: 0.8rem 1rem; 
+        border-radius: 12px; 
+        transition: all 0.2s ease; 
+    }
+    .premium-input:focus { 
+        border-color: #0d6efd; 
+        background-color: #fff; 
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.05); 
         outline: none;
     }
+
+    .bg-primary-subtle { background-color: #eef4ff !important; color: #0d6efd !important; }
     .table thead th { border-top: none; }
     .btn-white { background: #fff; border: none; }
     .btn-white:hover { background: #f8f9fa; }
+    .py-2-5 { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+    .transition-all { transition: all 0.3s ease; }
+    
+    .modal-backdrop.show { backdrop-filter: blur(5px); }
 </style>
 @endsection
