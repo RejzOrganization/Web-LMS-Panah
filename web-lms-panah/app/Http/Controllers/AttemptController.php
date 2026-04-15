@@ -46,12 +46,10 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        // 🔒 kalau sudah selesai
         if ($attempt->finished_at) {
             return redirect()->route('quiz.result', $attemptId);
         }
 
-        // 🔥 kalau waktu habis → langsung submit
         if ($this->isTimeUp($attempt)) {
             return redirect()->route('quiz.submit', $attemptId);
         }
@@ -77,7 +75,6 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::findOrFail($attemptId);
 
-        // 🔥 STOP kalau waktu habis (ANTI CHEAT)
         if ($this->isTimeUp($attempt)) {
             return response()->json([
                 'message' => 'Waktu habis'
@@ -113,7 +110,6 @@ class AttemptController extends Controller
     {
         $attempt = QuizAttempt::with('answers', 'quiz')->findOrFail($attemptId);
 
-        // 🔒 kalau sudah selesai → jangan hitung ulang
         if ($attempt->finished_at) {
             return view('atlet.quiz.result', [
                 'attempt' => $attempt,
@@ -121,7 +117,6 @@ class AttemptController extends Controller
             ]);
         }
 
-        // 🔥 paksa selesai jika waktu habis
         if ($this->isTimeUp($attempt)) {
             $attempt->finished_at = now();
         }

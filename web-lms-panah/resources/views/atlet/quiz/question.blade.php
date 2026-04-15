@@ -130,10 +130,10 @@ document.addEventListener("DOMContentLoaded", function() {
                     timer: 2000
                 }).then(() => {
 
-                    // 🔒 disable semua input
+                   
                     document.querySelectorAll("input, button").forEach(el => el.disabled = true);
 
-                    // 🔥 REDIRECT (BUKAN POST)
+                    // REDIRECT 
                     window.location.href = "{{ route('quiz.submit', $attempt->id) }}";
                 });
             } else {
@@ -151,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }, 1000);
     @endif
 
-    // 🔥 AUTO SAVE (ANTI TIME UP)
+    // AUTO SAVE 
     document.querySelectorAll('input[name="option_id"]').forEach(radio => {
         radio.addEventListener('change', function() {
 
