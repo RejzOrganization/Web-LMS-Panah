@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-5">
+<div class="container py-4 py-md-5">
     {{-- Header Page (Standard Konsisten) --}}
-    <div class="d-flex justify-content-between align-items-end mb-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 mb-md-5 gap-3">
         <div>
             <h2 class="fw-bold text-dark mb-1 tracking-tight">
                 <i class="bi bi-person-gear text-primary me-2"></i>Pengaturan Akun
@@ -50,14 +50,14 @@
                             <span class="badge bg-dark rounded-pill px-3 py-2 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ $user->role }}</span>
                         </div>
 
-                        <div class="row g-4">
+                        <div class="row g-3 g-md-4">
                             {{-- Info Dasar --}}
-                            <div class="col-md-6">
+                            <div class="col-12 col-md-6">
                                 <label class="fw-bold small text-muted text-uppercase mb-2">Nama Lengkap</label>
                                 <input type="text" name="name" class="form-control premium-input" value="{{ $user->name }}" required>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-12 col-md-6">
                                 <label class="fw-bold small text-muted text-uppercase mb-2">Email</label>
                                 <input type="email" name="email" class="form-control premium-input bg-light" value="{{ $user->email }}" 
                                     {{ Auth::user()->role !== 'super_admin' ? 'readonly' : '' }} required>
@@ -78,12 +78,12 @@
                             {{-- Field Khusus Atlet --}}
                             @if($user->role == 'atlet')
                                 <div class="col-12"><hr class="my-2 opacity-50"></div>
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="fw-bold small text-muted text-uppercase mb-2">NISN</label>
                                     <input type="text" name="nisn" class="form-control premium-input {{ Auth::user()->role !== 'super_admin' ? 'bg-light' : '' }}" value="{{ $user->nisn }}" 
                                         {{ Auth::user()->role !== 'super_admin' ? 'readonly' : '' }}>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="fw-bold small text-muted text-uppercase mb-2">Tingkatan</label>
                                     @if(Auth::user()->role === 'super_admin')
                                         <select name="level" class="form-select premium-input">
@@ -97,17 +97,17 @@
                                 </div>
 
                                 {{-- Berkas Atlet --}}
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-4">
                                     <label class="fw-bold small text-muted text-uppercase mb-2">Berkas Pendaftaran</label>
                                     <input type="file" name="document" class="form-control mb-2" accept="application/pdf">
                                     @if($user->document_path) <a href="{{ asset($user->document_path) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-4">
                                     <label class="fw-bold small text-muted text-uppercase mb-2">Riwayat Cedera</label>
                                     <input type="file" name="file_cedera" class="form-control mb-2" accept="application/pdf">
                                     @if($user->file_cedera) <a href="{{ asset($user->file_cedera) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-4">
                                     <label class="fw-bold small text-muted text-uppercase mb-2">Sertifikat Prestasi</label>
                                     <input type="file" name="file_prestasi" class="form-control mb-2" accept="application/pdf">
                                     @if($user->file_prestasi) <a href="{{ asset($user->file_prestasi) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
