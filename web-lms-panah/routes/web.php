@@ -15,10 +15,9 @@ use App\Http\Controllers\ProfileController;
 use App\Models\Berita;
 
 // 1. Guest Routes (Sebelum Login)
-Route::get('/', function () {
-    $beritas = Berita::with('user')->latest()->get();
-    return view('welcome', compact('beritas'));
-});
+Route::get('/', [BeritaController::class, 'welcome'])->name('welcome');
+
+Route::get('/semua-berita', [BeritaController::class, 'allBerita'])->name('semua.berita');
 
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -57,6 +56,9 @@ Route::middleware(['auth'])->group(function () {
     // --- FITUR ADMIN (BERITA) ---
     Route::middleware(['can:is-admin'])->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+        Route::post('/berita/store', [BeritaController::class, 'store'])->name('berita.store');
+        Route::put('/berita/update/{id}', [BeritaController::class, 'update'])->name('berita.update');
+        Route::delete('/berita/destroy/{id}', [BeritaController::class, 'destroy'])->name('berita.destroy');
     });
 
 

@@ -9,17 +9,47 @@ use Illuminate\Support\Facades\File;
 
 class BeritaController extends Controller
 {
+    /**
+     * Tampilan untuk Publik (Beranda)
+     */
+    public function welcome()
+    {
+        // Ambil 9 berita terbaru untuk di halaman welcome
+        $beritas = Berita::with('user')->latest()->take(9)->get();
+        return view('welcome', compact('beritas'));
+    }
+
+    /**
+     * Tampilan untuk Publik (Semua Berita)
+     */
+    public function allBerita()
+    {
+        // Ambil semua berita dengan pagination 12 data per halaman
+        $allBeritas = Berita::with('user')->latest()->paginate(12);
+        return view('berita.index', compact('allBeritas'));
+    }
+
+    /**
+     * Tampilan untuk Admin (List Tabel Berita)
+     */
+    public function index()
+    {
+        // Biasanya ini dipakai untuk halaman admin/berita (tabel manajemen)
+        $beritas = Berita::with('user')->latest()->get();
+        return view('dashboard.admin.berita', compact('beritas'));
+    }
+
     public function store(Request $request)
     {
         $request->validate([
             'judul' => 'required|max:255',
             'isi' => 'required',
-            'link' => 'nullable|url', // Validasi format link
+            'link' => 'nullable|url',
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
         ], [
             'judul.required' => 'Judul berita wajib diisi.',
             'isi.required' => 'Isi berita tidak boleh kosong.',
-            'link.url' => 'Format tautan tidak valid (harus ada http:// atau https://).',
+            'link.url' => 'Format tautan tidak valid (gunakan http:// atau https://).',
             'gambar.image' => 'File harus berupa gambar.',
             'gambar.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
