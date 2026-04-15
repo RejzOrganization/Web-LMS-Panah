@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Pembuat berita
             $table->string('judul');
             $table->text('isi');
+            $table->string('link')->nullable();
             $table->string('gambar')->nullable();
             $table->timestamps();
         });
