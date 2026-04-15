@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Pagination\Paginator::useBootstrapFive();
+
         Gate::define('is-super-admin', function (User $user) {
             return $user->role === 'super_admin';
         });

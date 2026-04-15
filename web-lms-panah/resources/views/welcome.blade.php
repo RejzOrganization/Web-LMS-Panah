@@ -96,6 +96,15 @@
                 </div>
             @endforelse
         </div>
+
+        {{-- TOMBOL LIHAT LAINNYA (CODE YANG SAYA TAMBAHKAN) --}}
+        @if($beritas->count() >= 9)
+            <div class="text-center mt-5">
+                <a href="{{ route('semua.berita') }}" class="btn btn-outline-primary rounded-pill px-5 py-3 fw-bold shadow-sm transition-all hover-scale">
+                    Lihat Berita Lainnya <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        @endif
     </div>
 
     {{-- 3. CTA SECTION --}}
@@ -126,7 +135,7 @@
             <h3 class="fw-bold mb-3 mt-n2">Profile Founder</h3>
             <p class="text-dark fs-5 italic lh-base" style="font-style: italic;">"Panahan bukan sekadar olahraga, tapi tentang fokus dan disiplin diri. Kami membangun LMS ini untuk membantu atlet Indonesia mencapai potensi maksimalnya melalui pendekatan data dan teknologi."</p>
             <div class="mt-4">
-                <h5 class="fw-bold text-primary mb-0">- Nama Founder -</h5>
+                <h5 class="fw-bold text-primary mb-0">- Mamat Heryanto -</h5>
                 <small class="text-muted fw-bold text-uppercase tracking-widest" style="font-size: 0.7rem;">Head Coach</small>
             </div>
         </div>
