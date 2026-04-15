@@ -74,12 +74,10 @@
                                     <span class="d-none d-sm-inline">Lanjut</span> <i class="bi bi-arrow-right ms-1"></i>
                                 </button>
                             @else
-                                <button type="submit"
-                                        formaction="{{ route('quiz.submit', $attempt->id) }}"
-                                        class="btn btn-success rounded-pill px-4 px-md-5 py-2 fw-bold shadow-sm btn-sm-res"
-                                        id="nextBtn">
+                                <a href="{{ route('quiz.submit', $attempt->id) }}"
+                                    class="btn btn-success rounded-pill px-4 px-md-5 py-2 fw-bold shadow-sm btn-sm-res">
                                     Selesai <i class="bi bi-check-all ms-1"></i>
-                                </button>
+                                </a>
                             @endif
 
                         </div>
@@ -110,6 +108,8 @@
 <script>
 document.addEventListener("DOMContentLoaded", function() {
 
+    let isTimeUp = false;
+
     @if($attempt->quiz->time_limit && $attempt->started_at)
         let startedAt = new Date("{{ \Carbon\Carbon::parse($attempt->started_at)->format('Y-m-d H:i:s') }}").getTime();
         let limitMinutes = {{ $attempt->quiz->time_limit }};
@@ -120,6 +120,8 @@ document.addEventListener("DOMContentLoaded", function() {
         let timerInterval = setInterval(function() {
             if (duration <= 0) {
                 clearInterval(timerInterval);
+                isTimeUp = true;
+
                 Swal.fire({
                     title: 'Waktu Habis!',
                     text: 'Kuis otomatis dikumpulkan.',
@@ -127,23 +129,34 @@ document.addEventListener("DOMContentLoaded", function() {
                     showConfirmButton: false,
                     timer: 2000
                 }).then(() => {
-                    let form = document.getElementById('quizForm');
-                    form.action = "{{ route('quiz.submit', $attempt->id) }}";
-                    form.submit();
+
+                    // 🔒 disable semua input
+                    document.querySelectorAll("input, button").forEach(el => el.disabled = true);
+
+                    // 🔥 REDIRECT (BUKAN POST)
+                    window.location.href = "{{ route('quiz.submit', $attempt->id) }}";
                 });
             } else {
                 let m = Math.floor(duration / 60);
                 let s = duration % 60;
-                document.getElementById('timer').innerText = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
-                if(duration < 60) document.getElementById('timerContainer').classList.add('text-blink');
+
+                document.getElementById('timer').innerText =
+                    (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+
+                if(duration < 60)
+                    document.getElementById('timerContainer').classList.add('text-blink');
+
                 duration--;
             }
         }, 1000);
     @endif
 
-    // AJAX AUTO SAVE & BUTTON ENABLE
+    // 🔥 AUTO SAVE (ANTI TIME UP)
     document.querySelectorAll('input[name="option_id"]').forEach(radio => {
         radio.addEventListener('change', function() {
+
+            if (isTimeUp) return;
+
             fetch("{{ route('quiz.answer', [$attempt->id, $index]) }}", {
                 method: "POST",
                 headers: {
@@ -153,12 +166,16 @@ document.addEventListener("DOMContentLoaded", function() {
                 },
                 body: JSON.stringify({ option_id: this.value })
             });
+
             document.getElementById('nextBtn').disabled = false;
         });
     });
 
     const nextBtn = document.getElementById('nextBtn');
-    nextBtn.disabled = !document.querySelector('input[name="option_id"]:checked');
+    if (nextBtn) {
+        nextBtn.disabled = !document.querySelector('input[name="option_id"]:checked');
+    }
+
 });
 </script>
 

@@ -112,7 +112,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/quiz/{quizId}/start', [AttemptController::class, 'start'])->name('quiz.start');
         Route::get('/quiz/{attemptId}/question/{index}', [AttemptController::class, 'question'])->name('quiz.question');
         Route::post('/quiz/{attemptId}/answer/{index}', [AttemptController::class, 'answer'])->name('quiz.answer');
-        Route::post('/quiz/{attemptId}/submit', [AttemptController::class, 'submit'])->name('quiz.submit');
+        Route::get('/quiz/{attemptId}/submit', [AttemptController::class, 'submit'])->name('quiz.submit');
     });
 
 
