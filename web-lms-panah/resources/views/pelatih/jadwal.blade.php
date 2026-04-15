@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-5">
-    {{-- 1. Header Page (Standard Konsisten) --}}
-    <div class="mb-5">
+<div class="container py-4 py-md-5">
+    {{-- 1. Header Page --}}
+    <div class="mb-4 mb-md-5">
         <h2 class="fw-bold text-dark mb-1 tracking-tight">
             <i class="bi bi-calendar-week text-primary me-2"></i>Manajemen Jadwal
         </h2>
@@ -11,20 +11,20 @@
     </div>
 
     {{-- 2. Card Form Tambah Jadwal --}}
-    <div class="card border-0 shadow-soft rounded-4 mb-5 bg-white overflow-hidden">
+    <div class="card border-0 shadow-soft rounded-4 mb-4 mb-md-5 bg-white overflow-hidden">
         <div class="card-header bg-dark text-white py-3 px-4 border-0">
             <h6 class="fw-bold mb-0 small text-uppercase tracking-widest"><i class="bi bi-plus-circle me-2 text-primary"></i>Tambah Sesi Baru</h6>
         </div>
         <div class="card-body p-4 p-md-5">
             <form action="{{ route('jadwal.store') }}" method="POST" id="formJadwal">
                 @csrf
-                <div class="row g-4 align-items-end">
-                    <div class="col-md-2">
+                <div class="row g-3 g-md-4 align-items-end">
+                    <div class="col-6 col-md-2">
                         <label class="extra-small fw-bold text-muted text-uppercase mb-1">Pertemuan #</label>
-                        <input type="number" name="pertemuan_ke" class="form-control premium-input" placeholder="1" required>
+                        <input type="number" name="pertemuan_ke" class="form-control premium-input" placeholder="Misal: 4" required>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
                         <label class="extra-small fw-bold text-muted text-uppercase mb-1">Hari</label>
                         <select name="hari" class="form-select premium-input">
                             @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
@@ -33,22 +33,22 @@
                         </select>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label class="extra-small fw-bold text-muted text-uppercase mb-1">Tanggal</label>
                         <input type="date" name="tanggal" class="form-control premium-input" required>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
                         <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Mulai</label>
                         <input type="time" name="waktu_awal" id="waktu_awal" class="form-control premium-input" required>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
                         <label class="extra-small fw-bold text-muted text-uppercase mb-1">Jam Selesai</label>
                         <input type="time" name="waktu_akhir" id="waktu_akhir" class="form-control premium-input" required>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <button type="submit" class="btn btn-primary w-100 rounded-pill py-2-5 fw-bold shadow-sm transition-all">
                             <i class="bi bi-save me-1"></i> Simpan
                         </button>
@@ -65,7 +65,7 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" style="min-width: 600px;">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th class="ps-4 py-3 border-0">SESI</th>
@@ -107,7 +107,7 @@
                             </td>
                         </tr>
 
-                        {{-- MODAL EDIT JADWAL --}}
+                        {{-- MODAL EDIT JADWAL (Full Code) --}}
                         <div class="modal fade" id="editModal{{ $j->id }}" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content border-0 shadow-lg rounded-5 overflow-hidden">
@@ -237,35 +237,19 @@
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
     body { background-color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
-    
     .fw-black { font-weight: 800; }
     .tracking-tight { letter-spacing: -0.025em; }
     .tracking-widest { letter-spacing: 0.1em; }
     .extra-small { font-size: 0.65rem; }
-
     .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; border: 1px solid rgba(0, 0, 0, 0.03) !important; }
-
-    .premium-input { 
-        border: 1px solid #eef0f2; 
-        background-color: #fcfdfe; 
-        padding: 0.8rem 1rem; 
-        border-radius: 12px; 
-        transition: all 0.2s ease; 
-    }
-    .premium-input:focus { 
-        border-color: #0d6efd; 
-        background-color: #fff; 
-        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.05); 
-        outline: none;
-    }
-
+    .premium-input { border: 1px solid #eef0f2; background-color: #fcfdfe; padding: 0.8rem 1rem; border-radius: 12px; transition: all 0.2s ease; }
+    .premium-input:focus { border-color: #0d6efd; background-color: #fff; box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.05); outline: none; }
     .bg-primary-subtle { background-color: #eef4ff !important; color: #0d6efd !important; }
     .table thead th { border-top: none; }
     .btn-white { background: #fff; border: none; }
     .btn-white:hover { background: #f8f9fa; }
     .py-2-5 { padding-top: 0.65rem; padding-bottom: 0.65rem; }
     .transition-all { transition: all 0.3s ease; }
-    
     .modal-backdrop.show { backdrop-filter: blur(5px); }
 </style>
 @endsection

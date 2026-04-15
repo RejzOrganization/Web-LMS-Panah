@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LMS Panah - Dashboard</title>
+    <title>LMS SSP Archery Club - Dashboard</title>
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,15 +15,17 @@
             --primary-color: #0d6efd;
             --dark-blue: #0a58ca;
             --bg-light: #f8fafc;
+            --transition-speed: 0.3s;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-light);
-            transition: all 0.3s;
+            margin: 0;
+            overflow-x: hidden;
         }
 
-        /* Sidebar Styling */
+        /* --- SIDEBAR --- */
         #sidebar {
             width: var(--sidebar-width);
             height: 100vh;
@@ -31,14 +34,15 @@
             top: 0;
             background: #ffffff;
             border-right: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 1050;
+            transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1060;
             display: flex;
             flex-direction: column;
         }
 
+        /* Desktop: Sembunyikan ke kiri saat collapsed */
         #sidebar.collapsed {
-            left: calc(-1 * var(--sidebar-width));
+            transform: translateX(calc(-1 * var(--sidebar-width)));
         }
 
         .sidebar-header {
@@ -68,7 +72,7 @@
             text-transform: uppercase;
             color: #94a3b8;
             letter-spacing: 1.5px;
-            margin: 2rem 0 0.8rem 0.5rem;
+            margin: 1.5rem 0 0.8rem 0.5rem;
         }
 
         .nav-item-link {
@@ -101,11 +105,14 @@
             box-shadow: 0 10px 15px -3px rgba(13, 110, 253, 0.25);
         }
 
-        .nav-item-link.active i {
-            color: #ffffff;
+        .nav-item-link.active i { color: #ffffff; }
+
+        .sidebar-footer {
+            padding: 1.2rem;
+            border-top: 1px solid #f1f5f9;
         }
 
-        /* Topbar Biru */
+        /* --- TOPBAR --- */
         .topbar {
             height: 70px;
             background: var(--primary-color);
@@ -117,64 +124,80 @@
             align-items: center;
             justify-content: space-between;
             padding: 0 2rem;
-            z-index: 1000;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1040;
+            transition: left var(--transition-speed) ease;
             box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
         }
 
-        .topbar.full-width {
-            left: 0;
-        }
+        .topbar.full-width { left: 0; }
 
         .topbar .btn-toggle {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.6rem;
-            padding: 0;
-            border: none;
-            background: none;
-            transition: 0.2s;
-        }
-        
-        .topbar .btn-toggle:hover {
             color: #ffffff;
-            transform: scale(1.1);
+            font-size: 1.6rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
         }
 
-        /* Wrapper Konten */
+        /* --- CONTENT WRAPPER --- */
         #content-wrapper {
             margin-left: var(--sidebar-width);
             margin-top: 70px;
             padding: 2rem;
             min-height: calc(100vh - 70px);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: margin-left var(--transition-speed) ease;
         }
 
-        #content-wrapper.full-width {
-            margin-left: 0;
-        }
+        #content-wrapper.full-width { margin-left: 0; }
 
-        .sidebar-footer {
-            padding: 1.2rem;
-            border-top: 1px solid #f1f5f9;
-            background-color: #ffffff;
+        /* --- OVERLAY & MOBILE SETTINGS --- */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+            z-index: 1050;
         }
 
         @media (max-width: 991.98px) {
-            #sidebar { left: calc(-1 * var(--sidebar-width)); }
-            #sidebar.active { left: 0; box-shadow: 20px 0 25px -5px rgba(0,0,0,0.1); }
-            .topbar, #content-wrapper { left: 0; margin-left: 0; }
+            #sidebar {
+                transform: translateX(calc(-1 * var(--sidebar-width)));
+            }
+            #sidebar.active {
+                transform: translateX(0);
+                box-shadow: 20px 0 25px rgba(0,0,0,0.1);
+            }
+            .topbar, #content-wrapper {
+                left: 0;
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+            .sidebar-overlay.show {
+                display: block;
+            }
         }
+
+        /* Responsive Improvements for Tables/Cards */
+        .table-responsive { border: none; }
+        .card { border-radius: 1rem; border: none; }
     </style>
 </head>
 <body>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <nav id="sidebar">
         <div class="sidebar-header d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="sidebar-brand text-decoration-none">
+            <a href="{{ url('/') }}" class="sidebar-brand">
                 <div class="bg-primary text-white rounded-3 p-1 me-2 d-inline-flex">
                     <i class="bi bi-bullseye fs-5"></i>
                 </div>
-                <span>LMS PANAHAN</span>
+                <span>SSP Archery</span>
             </a>
             <button class="btn d-lg-none text-muted" id="closeSidebar">
                 <i class="bi bi-x-lg"></i>
@@ -194,12 +217,10 @@
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-shield-lock"></i> Panel Kontrol
                     </a>
-
                 @elseif(Auth::user()->role == 'admin')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-newspaper"></i> Kelola Berita
                     </a>
-
                 @elseif(Auth::user()->role == 'pelatih')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-grid-1x2"></i> Ringkasan
@@ -213,7 +234,6 @@
                     <a href="{{ route('pelatih.quiz.index') }}" class="nav-item-link {{ Request::is('*quiz*') ? 'active' : '' }}">
                         <i class="bi bi-ui-checks"></i> Quiz
                     </a>
-
                 @elseif(Auth::user()->role == 'atlet')
                     <a href="{{ route('dashboard') }}" class="nav-item-link {{ Request::is('dashboard*') ? 'active' : '' }}">
                         <i class="bi bi-speedometer2"></i> Dashboard
@@ -248,9 +268,8 @@
                             <i class="bi bi-person-fill fs-5"></i>
                         </div>
                     @endif
-                    
                     <div class="overflow-hidden">
-                        <p class="mb-0 fw-bold small text-dark text-truncate" style="max-width: 150px;">{{ Auth::user()->name }}</p>
+                        <p class="mb-0 fw-bold small text-dark text-truncate" style="max-width: 130px;">{{ Auth::user()->name }}</p>
                         <span class="badge bg-light text-primary border p-1" style="font-size: 0.6rem;">{{ strtoupper(Auth::user()->role) }}</span>
                     </div>
                 </div>
@@ -269,11 +288,9 @@
             <i class="bi bi-text-indent-left"></i>
         </button>
         
-        <div class="d-flex align-items-center text-white">
-            <div class="text-end d-none d-md-block">
-                <div class="small fw-bold">{{ date('l, d F Y') }}</div>
-                <div style="font-size: 0.7rem; opacity: 0.8; text-align: right;">LMS Panahan Indonesia</div>
-            </div>
+        <div class="text-white text-end d-none d-md-block">
+            <div class="small fw-bold">{{ date('l, d F Y') }}</div>
+            <div style="font-size: 0.7rem; opacity: 0.8;">SSP Archery Club</div>
         </div>
     </div>
 
@@ -282,33 +299,39 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
     <script>
         const sidebar = document.getElementById('sidebar');
         const topbar = document.getElementById('topbar');
         const wrapper = document.getElementById('content-wrapper');
         const toggleBtn = document.getElementById('sidebarToggle');
         const closeBtn = document.getElementById('closeSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
 
         function toggleSidebar() {
-            if (window.innerWidth > 992) {
+            if (window.innerWidth >= 992) {
+                // Desktop: Toggle collapsed state
                 sidebar.classList.toggle('collapsed');
                 topbar.classList.toggle('full-width');
                 wrapper.classList.toggle('full-width');
             } else {
+                // Mobile: Slide in/out
                 sidebar.classList.toggle('active');
+                overlay.classList.toggle('show');
             }
         }
 
         toggleBtn.addEventListener('click', toggleSidebar);
         closeBtn.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
 
-        document.addEventListener('click', function(event) {
-            const isClickInsideSidebar = sidebar.contains(event.target);
-            const isClickInsideToggle = toggleBtn.contains(event.target);
-            if (!isClickInsideSidebar && !isClickInsideToggle && sidebar.classList.contains('active')) {
-                sidebar.classList.remove('active');
-            }
+        // Tutup otomatis saat klik menu di mobile
+        document.querySelectorAll('.nav-item-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('show');
+                }
+            });
         });
     </script>
 </body>
