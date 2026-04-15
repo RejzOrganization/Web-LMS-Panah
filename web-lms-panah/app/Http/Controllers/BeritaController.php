@@ -14,10 +14,12 @@ class BeritaController extends Controller
         $request->validate([
             'judul' => 'required|max:255',
             'isi' => 'required',
+            'link' => 'nullable|url', // Validasi format link
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
         ], [
             'judul.required' => 'Judul berita wajib diisi.',
             'isi.required' => 'Isi berita tidak boleh kosong.',
+            'link.url' => 'Format tautan tidak valid (harus ada http:// atau https://).',
             'gambar.image' => 'File harus berupa gambar.',
             'gambar.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
@@ -27,6 +29,7 @@ class BeritaController extends Controller
                 'user_id' => Auth::id(),
                 'judul' => $request->judul,
                 'isi' => $request->isi,
+                'link' => $request->link,
             ];
 
             if ($request->hasFile('gambar')) {
@@ -54,10 +57,12 @@ class BeritaController extends Controller
         $request->validate([
             'judul' => 'required|max:255',
             'isi' => 'required',
+            'link' => 'nullable|url',
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
         ], [
             'judul.required' => 'Judul wajib diisi.',
             'isi.required' => 'Konten berita wajib diisi.',
+            'link.url' => 'Format tautan tidak valid.',
             'gambar.max' => 'Gambar maksimal 2MB.',
         ]);
 
@@ -65,10 +70,10 @@ class BeritaController extends Controller
             $data = [
                 'judul' => $request->judul,
                 'isi' => $request->isi,
+                'link' => $request->link,
             ];
 
             if ($request->hasFile('gambar')) {
-                // Hapus gambar lama jika ada
                 if ($berita->gambar && file_exists(public_path('uploads/berita/' . $berita->gambar))) {
                     @unlink(public_path('uploads/berita/' . $berita->gambar));
                 }

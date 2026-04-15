@@ -18,7 +18,12 @@
         <div class="row g-4">
             @forelse($beritas as $berita)
                 <div class="col-12 col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-soft rounded-4 overflow-hidden hover-up bg-white">
+                    {{-- Card sekarang memicu Modal Detail --}}
+                    <div class="card h-100 border-0 shadow-soft rounded-4 overflow-hidden hover-up bg-white" 
+                         style="cursor: pointer;" 
+                         data-bs-toggle="modal" 
+                         data-bs-target="#modalDetailBerita{{ $berita->id }}">
+                        
                         @if($berita->gambar)
                             <img src="{{ asset('uploads/berita/' . $berita->gambar) }}" class="card-img-top" style="height: 220px; object-fit: cover;">
                         @else
@@ -26,14 +31,60 @@
                                 <i class="bi bi-newspaper display-4 text-muted opacity-25"></i>
                             </div>
                         @endif
+                        
                         <div class="card-body p-4">
                             <h5 class="fw-bold text-dark mb-2">{{ $berita->judul }}</h5>
-                            <p class="text-muted small mb-4">{{ Str::limit($berita->isi, 120) }}</p>
-                            <div class="d-flex align-items-center pt-3 border-top">
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 0.8rem;">
-                                    <i class="bi bi-person"></i>
+                            <p class="text-muted small mb-4">{{ Str::limit($berita->isi, 100) }}</p>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <small class="text-primary fw-bold">{{ $berita->user->name }}</small>
                                 </div>
-                                <small class="text-primary fw-bold">{{ $berita->user->name }}</small>
+                                <small class="text-muted" style="font-size: 0.7rem;">{{ $berita->created_at->diffForHumans() }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- MODAL DETAIL BERITA --}}
+                <div class="modal fade" id="modalDetailBerita{{ $berita->id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content border-0 shadow-lg rounded-5 overflow-hidden">
+                            <div class="position-relative">
+                                @if($berita->gambar)
+                                    <img src="{{ asset('uploads/berita/' . $berita->gambar) }}" class="w-100" style="height: 350px; object-fit: cover;">
+                                @endif
+                                <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4 p-md-5">
+                                <div class="mb-4">
+                                    <h2 class="fw-bold text-dark mb-2">{{ $berita->judul }}</h2>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold" style="font-size: 0.7rem;">
+                                            <i class="bi bi-person me-1"></i> Oleh: {{ $berita->user->name }}
+                                        </span>
+                                        <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i> {{ $berita->created_at->translatedFormat('d F Y') }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-secondary lh-lg mb-5" style="text-align: justify; white-space: pre-line;">
+                                    {{ $berita->isi }}
+                                </div>
+
+                                @if($berita->link)
+                                <div class="bg-light p-4 rounded-4 border border-dashed text-center">
+                                    <h6 class="fw-bold mb-3 text-dark">Informasi Lebih Lanjut:</h6>
+                                    <a href="{{ $berita->link }}" target="_blank" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm py-3 transition-all">
+                                        <i class="bi bi-box-arrow-up-right me-2"></i> Kunjungi Tautan Berita
+                                    </a>
+                                    <small class="text-muted d-block mt-3">Tautan mengarah ke: {{ parse_url($berita->link, PHP_URL_HOST) }}</small>
+                                </div>
+                                @endif
+                            </div>
+                            <div class="modal-footer border-0 p-4 pt-0">
+                                <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold w-100" data-bs-dismiss="modal">Tutup</button>
                             </div>
                         </div>
                     </div>
@@ -90,12 +141,32 @@
             </div>
             <div class="col-12 col-md-4">
                 <h6 class="fw-bold text-uppercase opacity-50 mb-3" style="font-size: 0.7rem; letter-spacing: 2px;">Hubungi Kami</h6>
-                <p class="mb-2"><i class="bi bi-whatsapp me-2 text-success"></i> +62 812-3456-7890</p>
-                <p class="mb-0"><i class="bi bi-envelope me-2 text-danger"></i> info@lmspanah.com</p>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <a href="https://wa.me/6281809633375" target="_blank" class="text-white text-decoration-none small opacity-75 hover-active transition-all">
+                        <i class="bi bi-whatsapp me-2 text-success"></i> +62 818-0963-3375
+                    </a>
+                    <a href="mailto:ssparcheryclub.id@gmail.com" class="text-white text-decoration-none small opacity-75 hover-active transition-all">
+                        <i class="bi bi-envelope me-2 text-danger"></i> ssparcheryclub.id@gmail.com
+                    </a>
+                </div>
+                <div class="d-flex justify-content-center justify-content-md-start gap-3">
+                    <a href="https://youtube.com/@official.ssparcheryclub" target="_blank" class="text-white opacity-50 hover-scale transition-all">
+                        <i class="bi bi-youtube fs-5"></i>
+                    </a>
+                    <a href="#" class="text-white opacity-50 hover-scale transition-all">
+                        <i class="bi bi-facebook fs-5"></i>
+                    </a>
+                    <a href="https://instagram.com/official.ssparcheryclub" target="_blank" class="text-white opacity-50 hover-scale transition-all">
+                        <i class="bi bi-instagram fs-5"></i>
+                    </a>
+                </div>
             </div>
             <div class="col-12 col-md-4">
-                <h6 class="fw-bold text-uppercase opacity-50 mb-3" style="font-size: 0.7rem; letter-spacing: 2px;">Lokasi Sektretariat</h6>
-                <p class="mb-0 small"><i class="bi bi-geo-alt-fill me-2 text-primary"></i> SSP SALT RIVER | Jl. Ciuyah No.50 Desa Padaasih Kecamatan Cisarua Kabbupaten Bandung Barat Indonesia</p>
+                <h6 class="fw-bold text-uppercase opacity-50 mb-3" style="font-size: 0.7rem; letter-spacing: 2px;">Lokasi Sekretariat</h6>
+                <p class="mb-0 small opacity-75">
+                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i> 
+                    SSP SALT RIVER | Jl. Ciuyah No.50 Desa Padaasih Kecamatan Cisarua Kabupaten Bandung Barat Indonesia
+                </p>
             </div>
         </div>
         <div class="text-center mt-5 pt-4 border-top border-secondary opacity-25">
@@ -111,14 +182,19 @@
     .fw-black { font-weight: 800; }
     .tracking-tight { letter-spacing: -0.025em; }
     .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; border: 1px solid rgba(0, 0, 0, 0.03) !important; }
+    
+    .transition-all { transition: all 0.3s ease; }
     .hover-up { transition: transform 0.3s ease; }
     .hover-up:hover { transform: translateY(-10px); }
     .scale-up { animation: pulse 2s infinite; }
     @keyframes pulse { 0% { transform: translate(-50%, -50%) scale(1); opacity: 0.25; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
 
-    /* Responsive Logic */
+    .hover-active:hover { opacity: 1 !important; color: #0d6efd !important; transform: translateX(5px); display: inline-block; }
+    .hover-scale:hover { opacity: 1 !important; transform: scale(1.2); display: inline-block; }
+
     .hero-header-responsive { height: 400px; }
     .founder-img-responsive { width: 220px; height: 220px; object-fit: cover; }
+    .border-dashed { border-style: dashed !important; border-width: 2px !important; border-color: #dee2e6 !important; }
 
     @media (max-width: 768px) {
         .hero-header-responsive { height: 250px; border-radius: 20px !important; }

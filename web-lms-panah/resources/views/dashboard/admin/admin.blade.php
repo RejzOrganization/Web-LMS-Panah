@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container py-4 py-md-5">
-    {{-- 1. Header Section - Menggunakan Row/Col agar presisi --}}
+    {{-- Header Section --}}
     <div class="row align-items-center mb-4 mb-md-5 g-3">
         <div class="col-12 col-md-auto me-auto">
             <h2 class="fw-bold mb-1 text-primary tracking-tight text-nowrap">
@@ -36,7 +36,7 @@
 
     @php $beritas = \App\Models\Berita::with('user')->latest()->get(); @endphp
 
-    {{-- 2. List Berita --}}
+    {{-- List Berita --}}
     @if($beritas->isEmpty())
         <div class="card shadow-soft border-0 p-5 text-center bg-white rounded-4">
             <div class="py-5">
@@ -72,6 +72,9 @@
                             <td>
                                 <h6 class="fw-bold mb-1 text-dark">{{ $b->judul }}</h6>
                                 <p class="text-muted small mb-0 text-truncate" style="max-width: 450px;">{{ $b->isi }}</p>
+                                @if($b->link)
+                                    <small class="text-primary fw-bold"><i class="bi bi-link-45deg"></i> Link Terlampir</small>
+                                @endif
                             </td>
                             <td>
                                 <span class="badge bg-primary-subtle text-primary rounded-pill px-3 border border-primary-subtle fw-bold" style="font-size: 0.7rem;">
@@ -110,7 +113,11 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label extra-small fw-bold text-muted text-uppercase">Konten Berita</label>
-                                                <textarea name="isi" class="form-control premium-input" rows="8" required>{{ $b->isi }}</textarea>
+                                                <textarea name="isi" class="form-control premium-input" rows="6" required>{{ $b->isi }}</textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label extra-small fw-bold text-muted text-uppercase">Tautan Luar / Link (Opsional)</label>
+                                                <input type="url" name="link" class="form-control premium-input" value="{{ $b->link }}" placeholder="https://example.com">
                                             </div>
                                             <div class="mb-0">
                                                 <label class="form-label extra-small fw-bold text-muted text-uppercase">Ganti Gambar (Opsional)</label>
@@ -150,7 +157,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label extra-small fw-bold text-muted text-uppercase">Isi Konten</label>
-                        <textarea name="isi" class="form-control premium-input" rows="8" placeholder="Tuliskan detail berita..." required></textarea>
+                        <textarea name="isi" class="form-control premium-input" rows="6" placeholder="Tuliskan detail berita..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label extra-small fw-bold text-muted text-uppercase">Tautan Luar / Link (Opsional)</label>
+                        <input type="url" name="link" class="form-control premium-input" placeholder="https://example.com">
                     </div>
                     <div class="mb-0">
                         <label class="form-label extra-small fw-bold text-muted text-uppercase">Gambar Berita</label>
@@ -173,7 +184,6 @@
     .extra-small { font-size: 0.65rem; letter-spacing: 1px; }
     .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; border: 1px solid rgba(0, 0, 0, 0.03) !important; }
     
-    /* Perbaikan judul agar tidak patah tapi tombol tidak keluar batas */
     @media (min-width: 768px) {
         .text-nowrap { white-space: nowrap !important; }
     }
