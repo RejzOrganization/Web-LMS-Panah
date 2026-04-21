@@ -86,7 +86,7 @@
         </li>
     </ul>
 
-<div class="tab-content" id="coachTabContent">
+    <div class="tab-content" id="coachTabContent">
         {{-- TAB MATERI --}}
         <div class="tab-pane fade show active" id="materiContent" role="tabpanel">
             <div class="row g-4">
