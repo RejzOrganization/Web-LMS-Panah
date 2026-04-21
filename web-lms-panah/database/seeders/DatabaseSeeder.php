@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\User::create([
             'name' => 'Atlet Panah',
             'email' => 'atlet@gmail.com',
-            'password' => bcrypt('password123'), // Jangan lupa di-encrypt
+            'password' => bcrypt('@AtletKeren123_'), // Jangan lupa di-encrypt
             'role' => 'atlet',
             'level' => 'Pemula',
         ]);
@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\User::create([
             'name' => 'Pelatih Panah',
             'email' => 'pelatih@gmail.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('@PelatihKeren123_'),
             'role' => 'pelatih',
             'level' => 'None',
         ]);
@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\User::create([
             'name' => 'Super Admin',
             'email' => 'superadmin@gmail.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('@SuperAdminKeren123_'),
             'role' => 'super_admin',
             'level' => 'None',
         ]);
@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\User::create([
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt('@AdminKeren123_'),
             'role' => 'admin',
             'level' => 'None',
         ]);

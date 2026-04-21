@@ -79,18 +79,17 @@ class DashboardController extends Controller
 
         // 4. Pelatih
         if ($user->role == 'pelatih') {
-            $materiSaya = Materi::where('user_id', $user->id)->get();
-            $totalTugas = Tugas::where('user_id', $user->id)->count();
-            $totalQuiz = Quiz::where('created_by', $user->id)->count();
-            $tugasTerbaru = Tugas::where('user_id', $user->id)
-                                    ->latest()
-                                    ->take(5)
-                                    ->get();
-
-            $quizTerbaru = Quiz::where('created_by', $user->id)
-                                    ->latest()
-                                    ->take(5)
-                                    ->get();
+            $materiSaya = Materi::with('pelatih')->get();
+            $totalTugas = Tugas::count(); // Total semua tugas
+            $totalQuiz = Quiz::count();
+            $tugasTerbaru = Tugas::with('pelatih')
+                                        ->latest()
+                                        ->take(5)
+                                        ->get();
+            $quizTerbaru = Quiz::with('pelatih')
+                                        ->latest()
+                                        ->take(5)
+                                        ->get(); 
 
             return view('dashboard.pelatih.pelatih', compact(
                 'materiSaya',

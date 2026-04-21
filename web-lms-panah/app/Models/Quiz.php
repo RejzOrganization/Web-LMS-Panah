@@ -31,4 +31,9 @@ class Quiz extends Model
     {
         return $this->hasMany(QuizAttempt::class);
     }
+
+    public function pelatih() {
+        return $this->belongsTo(User::class, 'created_by'); // Karena di Quiz pakainya created_by
+    }
 }
+
