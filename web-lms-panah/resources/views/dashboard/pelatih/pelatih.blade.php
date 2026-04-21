@@ -86,7 +86,7 @@
         </li>
     </ul>
 
-    <div class="tab-content" id="coachTabContent">
+<div class="tab-content" id="coachTabContent">
         {{-- TAB MATERI --}}
         <div class="tab-pane fade show active" id="materiContent" role="tabpanel">
             <div class="row g-4">
@@ -105,15 +105,17 @@
                         <div class="card-body p-4">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-primary extra-small fw-black text-uppercase tracking-widest">{{ $m->level_target }}</span>
-                                @if($m->pdf_path)
-                                    <span class="badge bg-danger-subtle text-danger extra-small rounded-pill">PDF</span>
-                                @endif
+                                {{-- LABEL PEMBUAT --}}
+                                <span class="badge bg-light text-dark extra-small rounded-pill">
+                                    <i class="bi bi-person-fill"></i> {{ $m->pelatih->name ?? 'Admin' }}
+                                </span>
                             </div>
                             <h5 class="fw-bold text-dark mt-2 mb-3 lh-base">{{ $m->judul }}</h5>
                             <p class="text-muted small mb-4 text-truncate-2">{{ $m->deskripsi }}</p>
                             
                             <div class="d-flex gap-2">
                                 <a href="{{ route('materi.show', $m->id) }}" class="btn btn-primary rounded-pill btn-sm flex-grow-1 fw-bold">Lihat Isi</a>
+                                @if(Auth::id() == $m->user_id)
                                 <div class="dropdown">
                                     <button class="btn btn-light rounded-circle btn-sm shadow-sm" data-bs-toggle="dropdown">
                                         <i class="bi bi-three-dots-vertical"></i>
@@ -129,6 +131,7 @@
                                         </li>
                                     </ul>
                                 </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -158,7 +161,7 @@
                             <span class="badge bg-light text-dark rounded-pill px-3 flex-shrink-0">Tugas</span>
                         </div>
                         <div class="mt-auto d-flex justify-content-between align-items-center">
-                            <small class="extra-small text-muted">{{ $t->created_at->format('d M Y') }}</small>
+                            <small class="extra-small text-muted fw-bold">Oleh: {{ $t->pelatih->name ?? 'Admin' }}</small>
                             <a href="{{ route('tugas.pelatih') }}?id={{ $t->id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">Lihat</a>
                         </div>
                     </div>
@@ -186,7 +189,7 @@
                             <span class="badge {{ $q->is_active ? 'bg-success' : 'bg-secondary' }} rounded-pill px-3 flex-shrink-0">{{ $q->is_active ? 'Aktif' : 'Draft' }}</span>
                         </div>
                         <div class="mt-auto d-flex justify-content-between align-items-center">
-                            <small class="extra-small text-muted">{{ $q->created_at->format('d M Y') }}</small>
+                            <small class="extra-small text-muted fw-bold">Oleh: {{ $q->pelatih->name ?? 'Admin' }}</small>
                             <a href="{{ route('pelatih.quiz.index', ['id' => $q->id]) }}" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-white">Lihat</a>
                         </div>
                     </div>

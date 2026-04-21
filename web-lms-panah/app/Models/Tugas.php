@@ -22,4 +22,8 @@ class Tugas extends Model
     {
         return $this->hasMany(PengumpulanTugas::class);
     }
+
+    public function pelatih() {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }
