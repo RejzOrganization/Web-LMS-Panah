@@ -71,16 +71,15 @@
                         <div class="ratio ratio-16x9 shadow-lg rounded-4 overflow-hidden bg-black">
                             @php
                                 $url = $materi->video_url;
-                                $videoId = "";
-                                if(str_contains($url, 'v=')) {
-                                    parse_str(parse_url($url, PHP_URL_QUERY), $vars);
-                                    $videoId = $vars['v'] ?? '';
-                                } elseif(str_contains($url, 'youtu.be/')) {
-                                    $videoId = explode('youtu.be/', $url)[1];
-                                }
+                                // Regex ini sakti, dia bisa deteksi ID video dari Shorts, Standar, maupun Shortened URL
+                                preg_match('/(?:youtu\.be\/|youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/))([^"&?\/ ]{11})/', $url, $matches);
+                                $videoId = $matches[1] ?? null;
+                                $embedUrl = $videoId ? "https://www.youtube.com/embed/" . $videoId : $url;
                             @endphp
                             @if($videoId)
-                                <iframe src="https://www.youtube.com/embed/{{ $videoId }}" title="Video" allowfullscreen></iframe>
+                                <div class="ratio ratio-16x9">
+                                    <iframe src="{{ $embedUrl }}" title="YouTube video" allowfullscreen></iframe>
+                                </div>
                             @endif
                         </div>
                     </div>
