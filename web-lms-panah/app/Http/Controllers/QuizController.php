@@ -34,7 +34,8 @@ class QuizController extends Controller
         $search = $request->input('search');
         $id = $request->input('id');
 
-        $quizzes = Quiz::where('created_by', auth()->id())
+        // $quizzes = Quiz::where('created_by', auth()->id())
+        $quizzes = Quiz::with('pelatih')
             ->when($id, function ($query, $id) {
                 return $query->where('id', $id);
             })

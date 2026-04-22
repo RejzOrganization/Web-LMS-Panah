@@ -15,7 +15,8 @@ class TugasController extends Controller
         $search = $request->input('search');
         $id = $request->input('id');
 
-        $query = Tugas::where('user_id', Auth::id());
+        // $query = Tugas::where('user_id', Auth::id());
+        $query = Tugas::with('pelatih');
 
         // Filter by ID (prioritas utama)
         if ($id) {
