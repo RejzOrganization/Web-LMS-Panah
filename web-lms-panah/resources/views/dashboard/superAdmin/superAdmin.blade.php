@@ -31,9 +31,9 @@
                             </td>
                             <td><span class="badge bg-secondary rounded-pill px-3">{{ strtoupper($u->role) }}</span></td>
                             <td>
-                                <a href="{{ asset($u->document_path) }}" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                                <button class="btn btn-sm btn-outline-info rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $u->id }}">
                                     <i class="bi bi-file-earmark-pdf"></i> Lihat PDF
-                                </a>
+                                </button>
                             </td>
                             <td class="text-center px-4">
                                 <div class="d-flex justify-content-center gap-2">
@@ -187,8 +187,8 @@
     </div>
 </div>
 
-{{-- 3. MODAL DETAIL USER (Optimasi UI) --}}
-@php $fullList = $allAtlet->merge($allPelatih)->merge($allAdmin); @endphp
+{{-- 3. MODAL DETAIL USER (Updated to use split columns) --}}
+@php $fullList = $pendingUsers->merge($allAtlet)->merge($allPelatih)->merge($allAdmin); @endphp
 @foreach($fullList as $user)
 <div class="modal fade" id="modalDetail{{ $user->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm-res">
@@ -215,36 +215,29 @@
                         <span class="text-muted small">Email</span><span class="fw-bold small text-dark text-truncate ms-2">{{ $user->email }}</span>
                     </div>
                     @if($user->role == 'atlet')
-                        <div class="d-flex justify-content-between mb-2 border-top pt-2">
-                            <span class="text-muted small">NISN</span><span class="fw-bold text-primary small">{{ $user->nisn ?? '-' }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between border-top pt-2">
-                            <span class="text-muted small">Tingkatan</span><span class="fw-bold small text-dark">{{ $user->level }}</span>
-                        </div>
+                        <div class="d-flex justify-content-between mb-2 border-top pt-2"><span class="text-muted small">NISN</span><span class="fw-bold text-primary small">{{ $user->nisn ?? '-' }}</span></div>
+                        <div class="d-flex justify-content-between mb-2 border-top pt-2"><span class="text-muted small">Tingkatan</span><span class="fw-bold small text-dark">{{ $user->level }}</span></div>
                     @elseif($user->role == 'pelatih')
-                        <div class="d-flex justify-content-between border-top pt-2">
-                            <span class="text-muted small">WhatsApp</span><span class="fw-bold text-success small">{{ $user->phone ?? '-' }}</span>
-                        </div>
+                        <div class="d-flex justify-content-between border-top pt-2"><span class="text-muted small">WhatsApp</span><span class="fw-bold text-success small">{{ $user->phone ?? '-' }}</span></div>
                     @endif
                 </div>
 
-                @if($user->document_path)
-                    <a href="{{ asset($user->document_path) }}" target="_blank" class="btn btn-outline-danger w-100 fw-bold rounded-pill mb-2">
-                        <i class="bi bi-file-pdf-fill me-2"></i>Berkas Pendaftaran
-                    </a>
-                @endif
-                @if($user->role == 'atlet')
-                    @if($user->file_cedera)
-                        <a href="{{ asset($user->file_cedera) }}" target="_blank" class="btn btn-outline-warning w-100 fw-bold rounded-pill mb-2 py-2 small">
-                            <i class="bi bi-heart-pulse me-2"></i>Riwayat Cedera
-                        </a>
+                {{-- DOKUMEN (Mapping ke kolom database baru) --}}
+                <div class="d-grid gap-2">
+                    @if($user->role == 'atlet')
+                        @if($user->file_foto_3x4_atlet)<a href="{{ asset($user->file_foto_3x4_atlet) }}" target="_blank" class="btn btn-outline-dark btn-sm">Foto 3x4</a>@endif
+                        @if($user->file_kk_atlet)<a href="{{ asset($user->file_kk_atlet) }}" target="_blank" class="btn btn-outline-dark btn-sm">Kartu Keluarga</a>@endif
+                        @if($user->file_kartu_pelajar)<a href="{{ asset($user->file_kartu_pelajar) }}" target="_blank" class="btn btn-outline-dark btn-sm">Kartu Pelajar</a>@endif
+                        @if($user->file_sertifikat_kejuaraan)<a href="{{ asset($user->file_sertifikat_kejuaraan) }}" target="_blank" class="btn btn-outline-dark btn-sm">Sertifikat</a>@endif
+                        @if($user->file_foto_kejuaraan)<a href="{{ asset($user->file_foto_kejuaraan) }}" target="_blank" class="btn btn-outline-dark btn-sm">Foto Kejuaraan</a>@endif
+                    @elseif($user->role == 'pelatih')
+                        @if($user->file_foto_3x4_pelatih)<a href="{{ asset($user->file_foto_3x4_pelatih) }}" target="_blank" class="btn btn-outline-dark btn-sm">Foto 3x4</a>@endif
+                        @if($user->file_kk_pelatih)<a href="{{ asset($user->file_kk_pelatih) }}" target="_blank" class="btn btn-outline-dark btn-sm">Kartu Keluarga</a>@endif
+                        @if($user->file_ktp)<a href="{{ asset($user->file_ktp) }}" target="_blank" class="btn btn-outline-dark btn-sm">KTP</a>@endif
+                        @if($user->file_sertifikat_pelatih)<a href="{{ asset($user->file_sertifikat_pelatih) }}" target="_blank" class="btn btn-outline-dark btn-sm">Sertifikat Pelatih</a>@endif
+                        @if($user->file_daftar_prestasi)<a href="{{ asset($user->file_daftar_prestasi) }}" target="_blank" class="btn btn-outline-dark btn-sm">Daftar Prestasi</a>@endif
                     @endif
-                    @if($user->file_prestasi)
-                        <a href="{{ asset($user->file_prestasi) }}" target="_blank" class="btn btn-outline-success w-100 fw-bold rounded-pill py-2 small">
-                            <i class="bi bi-trophy me-2"></i>Sertifikat Prestasi
-                        </a>
-                    @endif
-                @endif
+                </div>
             </div>
             <div class="modal-footer border-0 p-3 bg-light bg-opacity-50">
                 <button type="button" class="btn btn-secondary w-100 rounded-pill fw-bold" data-bs-dismiss="modal">Tutup Detail</button>
@@ -260,21 +253,12 @@
     .fw-black { font-weight: 800; }
     .bg-faint { background-color: #fafbfc; }
     .extra-small { font-size: 0.65rem; letter-spacing: 1px; }
-
-    /* Nav Tabs Styling */
     .nav-tabs .nav-link { color: #64748b; border: none; padding: 1rem 1.5rem; transition: all 0.3s; }
     .nav-tabs .nav-link.active { color: #0d6efd; border-bottom: 4px solid #0d6efd; background: white; }
-    
-    /* Table responsive adjustments */
     .table-responsive { max-height: 500px; overflow-y: auto; }
     .btn-white { background: #fff; border: none; }
     .btn-white:hover { background: #f1f5f9; }
-
-    @media (max-width: 768px) {
-        .nav-tabs .nav-link { padding: 0.8rem 1rem; font-size: 0.85rem; }
-        .modal-sm-res { margin: 10px; }
-    }
-
+    @media (max-width: 768px) { .nav-tabs .nav-link { padding: 0.8rem 1rem; font-size: 0.85rem; } .modal-sm-res { margin: 10px; } }
     .nav-scroller::-webkit-scrollbar { display: none; }
 </style>
 @endsection

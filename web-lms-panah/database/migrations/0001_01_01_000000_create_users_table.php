@@ -13,32 +13,40 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('nisn')->nullable()->unique(); // Untuk Atlet
+            // Data Dasar
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('phone')->nullable(); // Untuk Pelatih
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('phone')->nullable(); // Untuk Pelatih
+            $table->string('nisn')->nullable()->unique(); // Untuk Atlet
+            $table->timestamp('email_verified_at')->nullable();
             
-            // --- KOLOM TAMBAHAN UNTUK LMS ---
-            // Role user
+            // Konfigurasi LMS
             $table->enum('role', ['super_admin', 'admin', 'pelatih', 'atlet'])->default('atlet');
-            
-            // Level untuk Atlet, Pelatih/Admin isi 'None'
             $table->enum('level', ['Pemula', 'Menengah', 'Mahir', 'None'])->default('None');
-            
-            // Status Approval Super Admin
             $table->boolean('is_approved')->default(false);
             
-            // Path file PDF berkas pendaftaran
-            $table->string('document_path')->nullable();
+            // Data Fisik Atlet
+            $table->integer('tinggi_badan')->nullable();
+            $table->integer('berat_badan')->nullable();
             
-            // Avatar Profil
+            // Berkas Wajib & Umum
+            $table->string('file_foto_3x4_atlet')->nullable();
+            $table->string('file_foto_3x4_pelatih')->nullable();
+            $table->string('file_kk_atlet')->nullable();
+            $table->string('file_kk_pelatih')->nullable();
+            
+            // Berkas Atlet
+            $table->string('file_kartu_pelajar')->nullable();
+            $table->string('file_sertifikat_kejuaraan')->nullable(); // Tidak wajib
+            $table->string('file_foto_kejuaraan')->nullable(); // Tidak wajib
+            
+            // Berkas Pelatih
+            $table->string('file_ktp')->nullable();
+            $table->string('file_sertifikat_pelatih')->nullable();
+            $table->string('file_daftar_prestasi')->nullable(); // Tidak wajib
+            
             $table->string('avatar')->nullable();
-            $table->string('file_cedera')->nullable(); // Riwayat Cedera (PDF)
-            $table->string('file_prestasi')->nullable(); // Prestasi (PDF)
-            // --------------------------------
-            
             $table->rememberToken();
             $table->timestamps();
         });

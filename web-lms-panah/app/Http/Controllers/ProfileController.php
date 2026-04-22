@@ -3,93 +3,88 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
-    public function index($id = null) {
-        if ($id && Auth::user()->role === 'super_admin') {
-            $user = User::findOrFail($id);
-            $editByAdmin = true;
-        } else {
-            $user = Auth::user();
-            $editByAdmin = false;
-        }
-        return view('profile.index', compact('user', 'editByAdmin'));
+    public function index($id = null)
+    {
+        $user = $id ? User::findOrFail($id) : Auth::user();
+        return view('profile.index', compact('user'));
     }
 
-    public function update(Request $request) {
-        $isSuperAdmin = Auth::user()->role === 'super_admin';
-        $userId = ($request->has('user_id') && $isSuperAdmin) ? $request->user_id : Auth::id();
-        $user = User::findOrFail($userId);
+    public function update(Request $request)
+    {
+        $user = $request->user_id ? User::findOrFail($request->user_id) : Auth::user();
 
-        // Validasi dasar
-        $rules = [
+        // 1. Validasi Dasar
+        $request->validate([
             'name' => 'required|string|max:255',
-            'avatar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
-        ];
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
 
-        // Super Admin boleh edit Email & NISN & Level, User biasa tidak boleh
-        if ($isSuperAdmin) {
-            $rules['email'] = 'required|email|unique:users,email,'.$user->id;
-            if ($user->role == 'atlet') {
-                $rules['nisn'] = 'required|unique:users,nisn,'.$user->id;
-                $rules['level'] = 'required|in:Pemula,Menengah,Mahir';
-            }
-        }
-
-        if ($user->role == 'atlet') {
-            $rules['document'] = 'nullable|mimes:pdf|max:5120';
-            $rules['file_cedera'] = 'nullable|mimes:pdf|max:5120';
-            $rules['file_prestasi'] = 'nullable|mimes:pdf|max:5120';
-        }
-
-        $request->validate($rules);
-
-        // Update data dasar
+        // 2. Data Umum
         $user->name = $request->name;
-        
-        if ($isSuperAdmin) {
-            $user->email = $request->email;
-            if ($user->role == 'atlet') {
-                $user->nisn = $request->nisn;
-                $user->level = $request->level;
-            }
-        }
-
-        if($request->filled('password')) {
+        if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
 
-        // Handle Avatar
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar) @unlink(public_path('uploads/avatars/'.$user->avatar));
-            $fileName = time().'_avatar_'.$user->id.'.'.$request->avatar->extension();
-            $request->avatar->move(public_path('uploads/avatars'), $fileName);
-            $user->avatar = $fileName;
+        // 3. Folder Upload
+        $destinationPath = public_path('uploads/documents');
+        if (!File::isDirectory($destinationPath)) File::makeDirectory($destinationPath, 0755, true);
+
+        // Upload Helper
+        $uploadFile = function($field) use ($request, $user, $destinationPath) {
+            if ($request->hasFile($field)) {
+                $file = $request->file($field);
+                $fileName = time() . '_' . $field . '_' . str_replace(' ', '_', $user->name) . '.' . $file->getClientOriginalExtension();
+                if (copy($file->getRealPath(), $destinationPath . '/' . $fileName)) {
+                    return 'uploads/documents/' . $fileName;
+                }
+            }
+            return null;
+        };
+
+        // 4. Update Field & File Berdasarkan Role
+        if ($user->role == 'atlet') {
+            $user->tinggi_badan = $request->tinggi_badan;
+            $user->berat_badan = $request->berat_badan;
+            
+            // Upload File Atlet
+            if ($path = $uploadFile('file_foto_3x4_atlet')) $user->file_foto_3x4_atlet = $path;
+            if ($path = $uploadFile('file_kk_atlet')) $user->file_kk_atlet = $path;
+            if ($path = $uploadFile('file_kartu_pelajar')) $user->file_kartu_pelajar = $path;
+            if ($path = $uploadFile('file_sertifikat_kejuaraan')) $user->file_sertifikat_kejuaraan = $path;
+            if ($path = $uploadFile('file_foto_kejuaraan')) $user->file_foto_kejuaraan = $path;
+
+        } else {
+            $user->phone = $request->phone;
+
+            // Upload File Pelatih
+            if ($path = $uploadFile('file_foto_3x4_pelatih')) $user->file_foto_3x4_pelatih = $path;
+            if ($path = $uploadFile('file_kk_pelatih')) $user->file_kk_pelatih = $path;
+            if ($path = $uploadFile('file_ktp')) $user->file_ktp = $path;
+            if ($path = $uploadFile('file_sertifikat_pelatih')) $user->file_sertifikat_pelatih = $path;
+            if ($path = $uploadFile('file_daftar_prestasi')) $user->file_daftar_prestasi = $path;
         }
 
-        // Handle Berkas PDF (Daftar, Cedera, Prestasi)
-        $files = [
-            'document' => 'document_path',
-            'file_cedera' => 'file_cedera',
-            'file_prestasi' => 'file_prestasi'
-        ];
-
-        foreach($files as $inputName => $dbColumn) {
-            if ($request->hasFile($inputName)) {
-                if ($user->$dbColumn) @unlink(public_path($user->$dbColumn));
-                $fileName = time().'_'.$inputName.'_'.$user->id.'.pdf';
-                $path = ($inputName == 'document') ? 'uploads/documents' : 'uploads/documents/atlet';
-                $request->file($inputName)->move(public_path($path), $fileName);
-                $user->$dbColumn = $path.'/'.$fileName;
+        // 5. Update Avatar (Common)
+        if ($request->hasFile('avatar')) {
+            $avatarPath = public_path('uploads/avatars');
+            if (!File::isDirectory($avatarPath)) File::makeDirectory($avatarPath, 0755, true);
+            
+            $file = $request->file('avatar');
+            $fileName = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
+            if (copy($file->getRealPath(), $avatarPath . '/' . $fileName)) {
+                $user->avatar = $fileName;
             }
         }
 
         $user->save();
+
         return back()->with('success', 'Profil berhasil diperbarui!');
     }
 }

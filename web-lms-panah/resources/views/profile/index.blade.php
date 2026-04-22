@@ -2,7 +2,6 @@
 
 @section('content')
 <div class="container py-4 py-md-5">
-    {{-- Header Page (Standard Konsisten) --}}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 mb-md-5 gap-3">
         <div>
             <h2 class="fw-bold text-dark mb-1 tracking-tight">
@@ -51,20 +50,16 @@
                         </div>
 
                         <div class="row g-3 g-md-4">
-                            {{-- Info Dasar --}}
                             <div class="col-12 col-md-6">
                                 <label class="fw-bold small text-muted text-uppercase mb-2">Nama Lengkap</label>
                                 <input type="text" name="name" class="form-control premium-input" value="{{ $user->name }}" required>
                             </div>
-
                             <div class="col-12 col-md-6">
                                 <label class="fw-bold small text-muted text-uppercase mb-2">Email</label>
-                                <input type="email" name="email" class="form-control premium-input bg-light" value="{{ $user->email }}" 
-                                    {{ Auth::user()->role !== 'super_admin' ? 'readonly' : '' }} required>
-                                @if(Auth::user()->role !== 'super_admin') <small class="text-muted extra-small mt-1 d-block">* Hubungi Admin untuk perubahan email.</small> @endif
+                                <input type="email" class="form-control premium-input bg-light" value="{{ $user->email }}" readonly>
+                                <small class="text-muted extra-small mt-1 d-block">* Hubungi Admin untuk perubahan email.</small>
                             </div>
 
-                            {{-- Password Section --}}
                             <div class="col-12">
                                 <label class="fw-bold small text-muted text-uppercase mb-2">Password Baru (Kosongkan jika tidak ganti)</label>
                                 <div class="input-group">
@@ -75,43 +70,28 @@
                                 </div>
                             </div>
 
-                            {{-- Field Khusus Atlet --}}
                             @if($user->role == 'atlet')
                                 <div class="col-12"><hr class="my-2 opacity-50"></div>
-                                <div class="col-12 col-md-6">
-                                    <label class="fw-bold small text-muted text-uppercase mb-2">NISN</label>
-                                    <input type="text" name="nisn" class="form-control premium-input {{ Auth::user()->role !== 'super_admin' ? 'bg-light' : '' }}" value="{{ $user->nisn }}" 
-                                        {{ Auth::user()->role !== 'super_admin' ? 'readonly' : '' }}>
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <label class="fw-bold small text-muted text-uppercase mb-2">Tingkatan</label>
-                                    @if(Auth::user()->role === 'super_admin')
-                                        <select name="level" class="form-select premium-input">
-                                            <option value="Pemula" {{ $user->level == 'Pemula' ? 'selected' : '' }}>Pemula</option>
-                                            <option value="Menengah" {{ $user->level == 'Menengah' ? 'selected' : '' }}>Menengah</option>
-                                            <option value="Mahir" {{ $user->level == 'Mahir' ? 'selected' : '' }}>Mahir</option>
-                                        </select>
-                                    @else
-                                        <input type="text" class="form-control premium-input bg-light" value="{{ $user->level }}" readonly>
-                                    @endif
-                                </div>
-
-                                {{-- Berkas Atlet --}}
-                                <div class="col-12 col-md-4">
-                                    <label class="fw-bold small text-muted text-uppercase mb-2">Berkas Pendaftaran</label>
-                                    <input type="file" name="document" class="form-control mb-2" accept="application/pdf">
-                                    @if($user->document_path) <a href="{{ asset($user->document_path) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
-                                </div>
-                                <div class="col-12 col-md-4">
-                                    <label class="fw-bold small text-muted text-uppercase mb-2">Riwayat Cedera</label>
-                                    <input type="file" name="file_cedera" class="form-control mb-2" accept="application/pdf">
-                                    @if($user->file_cedera) <a href="{{ asset($user->file_cedera) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
-                                </div>
-                                <div class="col-12 col-md-4">
-                                    <label class="fw-bold small text-muted text-uppercase mb-2">Sertifikat Prestasi</label>
-                                    <input type="file" name="file_prestasi" class="form-control mb-2" accept="application/pdf">
-                                    @if($user->file_prestasi) <a href="{{ asset($user->file_prestasi) }}" target="_blank" class="small text-danger fw-bold text-decoration-none"><i class="bi bi-file-pdf"></i> Lihat PDF</a> @endif
-                                </div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">NISN</label><input type="text" class="form-control premium-input bg-light" value="{{ $user->nisn }}" readonly></div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">Tingkatan</label><input type="text" class="form-control premium-input bg-light" value="{{ $user->level }}" readonly></div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">Tinggi Badan (cm)</label><input type="number" class="form-control premium-input bg-light" value="{{ $user->tinggi_badan }}" readonly></div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">Berat Badan (kg)</label><input type="number" class="form-control premium-input bg-light" value="{{ $user->berat_badan }}" readonly></div>
+                                
+                                {{-- NAME ATRIBUT SESUAI DATABASE --}}
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Foto 3x4</label><input type="file" name="file_foto_3x4_atlet" class="form-control mb-2">@if($user->file_foto_3x4_atlet)<a href="{{ asset($user->file_foto_3x4_atlet) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Kartu Keluarga</label><input type="file" name="file_kk_atlet" class="form-control mb-2">@if($user->file_kk_atlet)<a href="{{ asset($user->file_kk_atlet) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Kartu Pelajar</label><input type="file" name="file_kartu_pelajar" class="form-control mb-2">@if($user->file_kartu_pelajar)<a href="{{ asset($user->file_kartu_pelajar) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">Sertifikat Kejuaraan</label><input type="file" name="file_sertifikat_kejuaraan" class="form-control mb-2">@if($user->file_sertifikat_kejuaraan)<a href="{{ asset($user->file_sertifikat_kejuaraan) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-md-6"><label class="fw-bold small text-muted text-uppercase mb-2">Foto Kejuaraan</label><input type="file" name="file_foto_kejuaraan" class="form-control mb-2">@if($user->file_foto_kejuaraan)<a href="{{ asset($user->file_foto_kejuaraan) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                            
+                            @elseif($user->role == 'pelatih')
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Nomor WhatsApp</label><input type="text" name="phone" class="form-control premium-input" value="{{ $user->phone }}"></div>
+                                {{-- NAME ATRIBUT SESUAI DATABASE --}}
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Foto 3x4</label><input type="file" name="file_foto_3x4_pelatih" class="form-control mb-2">@if($user->file_foto_3x4_pelatih)<a href="{{ asset($user->file_foto_3x4_pelatih) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">KTP</label><input type="file" name="file_ktp" class="form-control mb-2">@if($user->file_ktp)<a href="{{ asset($user->file_ktp) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Kartu Keluarga</label><input type="file" name="file_kk_pelatih" class="form-control mb-2">@if($user->file_kk_pelatih)<a href="{{ asset($user->file_kk_pelatih) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Sertifikat Pelatih</label><input type="file" name="file_sertifikat_pelatih" class="form-control mb-2">@if($user->file_sertifikat_pelatih)<a href="{{ asset($user->file_sertifikat_pelatih) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
+                                <div class="col-12"><label class="fw-bold small text-muted text-uppercase mb-2">Daftar Prestasi</label><input type="file" name="file_daftar_prestasi" class="form-control mb-2">@if($user->file_daftar_prestasi)<a href="{{ asset($user->file_daftar_prestasi) }}" target="_blank" class="extra-small text-danger">Lihat</a>@endif</div>
                             @endif
                         </div>
 
@@ -126,13 +106,10 @@
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
     body { background-color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
-    .fw-black { font-weight: 800; }
     .tracking-tight { letter-spacing: -0.025em; }
     .extra-small { font-size: 0.7rem; }
-    .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important; border: 1px solid rgba(0, 0, 0, 0.03) !important; }
-    .premium-input { border: 1px solid #e2e8f0; padding: 0.75rem 1rem; border-radius: 12px; transition: all 0.2s; }
-    .premium-input:focus { border-color: #0d6efd; box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.05); }
-    .bg-primary-subtle { background-color: #eef4ff !important; color: #0d6efd !important; }
+    .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .premium-input { border: 1px solid #e2e8f0; padding: 0.75rem 1rem; border-radius: 12px; }
 </style>
 
 <script>
